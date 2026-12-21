@@ -1,0 +1,7 @@
+generator/build/
+node_modules/
+site/node_modules/
+site/dist/
+site/.astro/
+.lighthouseci/
+*.log
