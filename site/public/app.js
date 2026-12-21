@@ -60,6 +60,7 @@
           st.innerHTML = nx ? '<span class="chip ' + nx.c + '">' + (L === 'mr' ? 'पुढे: ' + nx.l + ' ' + fmt(nx.a) + ' पासून' : 'Next: ' + nx.l + ' from ' + fmt(nx.a)) + '</span>' : '';
         }
       }
+      d.querySelectorAll('li.cg').forEach(function (li) { li.classList.toggle('now', now >= +li.dataset.s && now < +li.dataset.e); });
       if (D.t) {
         var tt = D.t.filter(function (t) { return t[1] > now; })[0], el = d.getElementById('tithiNow');
         if (tt && el && tt !== D.t[0]) el.innerHTML = tt[0] + '<small>' + fmtD(tt[1], now) + ' ' + a.until + '</small>';

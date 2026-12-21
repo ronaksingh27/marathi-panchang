@@ -10,5 +10,5 @@ jobs:
       - name: Trigger Cloudflare Pages deploy hook
         env: { HOOK: '${{ secrets.CF_PAGES_DEPLOY_HOOK }}' }
         run: |
-          test -n "$HOOK" || { echo "::error::Add the CF_PAGES_DEPLOY_HOOK repository secret"; exit 1; }
+          if [ -z "$HOOK" ]; then echo "No CF_PAGES_DEPLOY_HOOK secret (fine when hosting on your own VM: its timer rebuilds)"; exit 0; fi
           curl -fsS -X POST "$HOOK"

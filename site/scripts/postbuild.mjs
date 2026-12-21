@@ -43,7 +43,7 @@ for (const s of [192, 512]) render(icon.replace('<svg ', '<svg style="width:' + 
 const today = new Date().toISOString().slice(0, 10);
 const urlset = (paths, freq) => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
   paths.flatMap((p) => [p, '/en' + p]).map((p) => `<url><loc>${SITE}${p}</loc><lastmod>${today}</lastmod>${freq ? `<changefreq>${freq}</changefreq>` : ''}</url>`).join('\n') + '\n</urlset>\n';
-const core = ['/', '/festivals/2027/', '/ekadashi-2027/', '/sankashti-2027/', '/purnima-amavasya-2027/', '/about/', '/methodology/', '/privacy/', '/contact/', '/disclaimer/', '/my-dates/'];
+const core = ['/', '/festivals/2027/', '/ekadashi-2027/', '/sankashti-2027/', '/purnima-amavasya-2027/', '/about/', '/methodology/', '/privacy/', '/contact/', '/disclaimer/', '/my-dates/', '/vivah-muhurat-2027/', '/griha-pravesh-muhurat-2027/', '/pitru-paksha-2027/', '/vrat-2027/'];
 const maps = {
   'sitemap-core.xml': urlset(core),
   'sitemap-festivals.xml': urlset(og.fest.map((f) => `/festivals/${f.slug}-2027/`)),

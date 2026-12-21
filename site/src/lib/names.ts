@@ -67,6 +67,10 @@ export const EKADASHI: Record<string, { mr: string; en: string }> = {
   padmini: { mr: 'पद्मिनी (अधिक)', en: 'Padmini (Adhik)' }, parama: { mr: 'परमा (अधिक)', en: 'Parama (Adhik)' },
 };
 
+export const CHOG: Record<string, { mr: string; en: string; c: 'g' | 'm' | 'b' }> = {
+  Udveg: { mr: 'उद्वेग', en: 'Udveg', c: 'b' }, Char: { mr: 'चर', en: 'Char', c: 'm' }, Labh: { mr: 'लाभ', en: 'Labh', c: 'g' },
+  Amrit: { mr: 'अमृत', en: 'Amrit', c: 'g' }, Kaal: { mr: 'काळ', en: 'Kaal', c: 'b' }, Shubh: { mr: 'शुभ', en: 'Shubh', c: 'g' }, Rog: { mr: 'रोग', en: 'Rog', c: 'b' },
+};
 /** Labels for muhurat keys from the generator. */
 export const MUHURAT: Record<string, { mr: string; en: string }> = {
   sunrise: { mr: 'सूर्योदय', en: 'Sunrise' }, moonrise: { mr: 'चंद्रोदय', en: 'Moonrise' },
@@ -78,5 +82,7 @@ export const MUHURAT: Record<string, { mr: string; en: string }> = {
   mahapunya: { mr: 'महापुण्यकाळ', en: 'Maha punya kaal' }, sankranti: { mr: 'संक्रमण क्षण', en: 'Sankranti moment' },
   parana: { mr: 'पारणे', en: 'Parana (breaking the fast)' }, 'harivasara-end': { mr: 'हरिवासर समाप्ती', en: 'Hari vasara ends' },
   rakhi: { mr: 'राखी बांधण्याची वेळ', en: 'Rakhi time' }, 'bhadra-end': { mr: 'भद्रा समाप्ती', en: 'Bhadra ends' },
-  holika: { mr: 'होलिका दहन', en: 'Holika Dahan' }, 'holika-bhadra': { mr: 'होलिका दहन (प्रदोष, भद्रा असताना)', en: 'Holika Dahan (pradosh, during bhadra)' },
+  holika: { mr: 'होलिका दहन', en: 'Holika Dahan' },
+  kutup: { mr: 'कुतुप मुहूर्त', en: 'Kutup muhurat' }, rohina: { mr: 'रौहिण मुहूर्त', en: 'Rohina muhurat' },
+  'gauri-avahan': { mr: 'गौरी आवाहन (अनुराधा)', en: 'Gauri Avahan (Anuradha)' }, 'gauri-visarjan': { mr: 'गौरी विसर्जन (मूळ)', en: 'Gauri Visarjan (Mula)' }, 'holika-bhadra': { mr: 'होलिका दहन (प्रदोष, भद्रा असताना)', en: 'Holika Dahan (pradosh, during bhadra)' },
 };

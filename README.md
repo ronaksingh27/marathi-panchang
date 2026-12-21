@@ -69,7 +69,22 @@ npm run og               # re-render OG images + icons with local Chrome and cop
 3. Add its Marathi and English text (150–300 words, 2–4 FAQs) to `site/src/content/festivals.ts` and a label in `MUHURAT` (`site/src/lib/names.ts`) for any new muhurat key.
 4. `npm run og` to make its share image.
 
-## Deploy (₹0)
+## Deploy on your own VM (Oracle Cloud free tier + DuckDNS)
+
+1. Oracle console → your instance → subnet → Security List → add two ingress rules: TCP 80 and TCP 443 from `0.0.0.0/0`.
+2. On duckdns.org, create the subdomain and copy your token.
+3. On the VM (Ubuntu or Oracle Linux, x86 or ARM):
+   ```
+   git clone https://github.com/<you>/marathi-panchang && cd marathi-panchang   # or: tar xzf marathi-panchang.tar.gz && cd marathi-panchang
+   DOMAIN=yourname.duckdns.org DUCKDNS_TOKEN=xxxxxxxx ./deploy/setup-vm.sh
+   ```
+   This installs Node 22 and Caddy, opens ports 80/443 in the VM's firewall, keeps DuckDNS pointed at the VM (every 5 min), gets an HTTPS certificate automatically, builds the site and publishes it to `/var/www/panchang`, and installs a timer that rebuilds at 00:05 IST so "today" rolls over.
+4. Later updates: `git pull && ./deploy/rebuild.sh` (or just wait for the nightly rebuild, which also pulls).
+5. Check: `systemctl list-timers panchang-rebuild.timer`, `journalctl -u panchang-rebuild`, `sudo journalctl -u caddy`.
+
+The VM never needs Java or Chrome: the generated data and the OG images are committed.
+
+## Deploy on Cloudflare Pages instead (₹0)
 
 1. Push this repo to GitHub as **public**: `gh repo create marathi-panchang --public --source . --push`.
 2. Cloudflare dashboard → Workers & Pages → Create → Pages → Connect to Git → this repo.

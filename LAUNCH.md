@@ -2,9 +2,9 @@
 
 ## Before day 1
 - [ ] Pick the site name and update `site/src/config.ts`, `site/public/manifest.webmanifest`, then `npm run og`.
-- [ ] Set `contactEmail`; create the public GitHub repo; connect Cloudflare Pages (README → Deploy).
-- [ ] Add the `CF_PAGES_DEPLOY_HOOK` secret and run the `daily-rollover` workflow once by hand.
-- [ ] Turn on Cloudflare Web Analytics and paste the token.
+- [ ] Set `contactEmail`; create the public GitHub repo.
+- [ ] Oracle: open TCP 80/443 in the security list, then run `deploy/setup-vm.sh` with your DuckDNS domain (README → Deploy on your own VM).
+- [ ] Analytics: Cloudflare Web Analytics works on any site (add the domain, paste the token), or skip it and use Search Console only.
 - [ ] Open the site on a real Android phone: today page, share to WhatsApp, Add to Home Screen, airplane-mode reload.
 
 ## Search engines
@@ -13,6 +13,7 @@
 - [ ] After moving to a custom domain: add it in Pages, set `SITE_URL`, uncomment `_redirects`, use Search Console's Change of Address.
 
 ## Week 1 (Makar Sankranti, 15 Jan 2027)
+- [ ] Share `/vivah-muhurat-2027/` in wedding-planning and family groups: Jan–Feb is peak wedding season and the list is already live.
 - [ ] Share `/festivals/makar-sankranti-2027/` (its share image has Mumbai/Pune/Nagpur times) in Marathi WhatsApp and Telegram groups you belong to.
 - [ ] Post in r/Maharashtra, r/pune, r/mumbai only where each subreddit's rules allow; lead with the free, ad-free, open-source angle and the per-city table, not a sales line.
 - [ ] Marathi Facebook groups (respect each group's rules).

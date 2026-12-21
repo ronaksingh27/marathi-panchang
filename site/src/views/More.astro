@@ -1,0 +1,74 @@
+---
+import Base from '../layouts/Base.astro';
+import { festivals, cityBySlug } from '../lib/data';
+import type { Lang } from '../lib/names';
+import { NAKSHATRA, tithiFull, MONTH, MUHURAT, WEEKDAY } from '../lib/names';
+import { href, UI, longDate, span, shortDate, monthLabel } from '../lib/fmt';
+import Remind from '../components/Remind.astro';
+interface Props { kind: 'vivah' | 'griha' | 'shraddha' | 'vrat'; lang: Lang }
+const { kind, lang } = Astro.props;
+const mr = lang === 'mr'; const u = UI[lang]; const f = festivals();
+const C = ['mumbai', 'pune', 'nagpur'];
+const cn = (s: string) => (mr ? cityBySlug[s].mr : cityBySlug[s].en);
+const P = {
+  vivah: { path: '/vivah-muhurat-2027/', t: mr ? 'विवाह मुहूर्त 2027 – लग्नाच्या तारखा' : 'Vivah Muhurat 2027 – Marriage dates',
+    d: mr ? `2027 मधील ${f.vivah.length} विवाह मुहूर्त तारखा: नक्षत्र, तिथी आणि वेळ. चातुर्मास, खरमास, गुरु-शुक्र अस्त टाळून मोजलेल्या. महाराष्ट्रासाठी.` : `${f.vivah.length} marriage muhurat dates in 2027 with nakshatra, tithi and time windows, avoiding Chaturmas, Kharmas and combust Jupiter/Venus. For Maharashtra.` },
+  griha: { path: '/griha-pravesh-muhurat-2027/', t: mr ? 'गृहप्रवेश मुहूर्त 2027 – वास्तुशांतीच्या तारखा' : 'Griha Pravesh Muhurat 2027 – Housewarming dates',
+    d: mr ? `2027 मधील ${f.griha.length} गृहप्रवेश मुहूर्त: तारीख, नक्षत्र, तिथी आणि वेळ. वैशाख, ज्येष्ठ, कार्तिक, मार्गशीर्ष, माघ आणि फाल्गुन मासांतील शुभ दिवस.` : `${f.griha.length} griha pravesh muhurat dates in 2027 with nakshatra, tithi and times, in the six months traditionally used for entering a new home.` },
+  shraddha: { path: '/pitru-paksha-2027/', t: mr ? 'पितृपक्ष 2027 – श्राद्धाच्या तिथी आणि तारखा' : 'Pitru Paksha 2027 – Shraddha dates',
+    d: mr ? 'पितृपक्ष 2027 मधील प्रत्येक श्राद्ध तिथीची तारीख, कुतुप, रौहिण आणि अपराह्ण काळ मुंबई, पुणे व नागपूरसाठी. सर्वपित्री अमावास्येसह.' : 'Every shraddha tithi of Pitru Paksha 2027 with its date and Kutup, Rohina and Aparahna times for Mumbai, Pune and Nagpur, including Sarva Pitri Amavasya.' },
+  vrat: { path: '/vrat-2027/', t: mr ? 'मासिक व्रते 2027 – प्रदोष, विनायकी, शिवरात्री, श्रावणी सोमवार' : 'Monthly vrats 2027 – Pradosh, Vinayaki, Shivratri, Shravan Somvar',
+    d: mr ? '2027 मधील सर्व प्रदोष, विनायक चतुर्थी, मासिक शिवरात्री, श्रावणी सोमवार आणि मंगळागौर यांच्या तारखा व पूजेच्या वेळा.' : 'Every Pradosh, Vinayaka Chaturthi, Masik Shivratri, Shravan Somvar and Mangalagaur of 2027 with dates and puja times.' },
+}[kind];
+const NOTE = mr
+  ? 'हे दिवस नक्षत्र, तिथी, योग, करण, मास आणि गुरु-शुक्राच्या अस्तावरून मुहूर्त चिंतामणीच्या प्रचलित नियमांनी काढले आहेत. प्रत्यक्ष विधीसाठी लग्न (राशी-लग्न) आणि वधू-वरांची किंवा घरमालकाची कुंडली तुमचे पुरोहित पाहतील; अंतिम वेळ त्यांच्याकडून निश्चित करा. वेळा मुंबईच्या; महाराष्ट्रात फरक काही मिनिटांचाच असतो.'
+  : 'These days are computed from nakshatra, tithi, yoga, karana, month and the combustion of Jupiter and Venus by the common Muhurta Chintamani rules. Your priest still chooses the lagna and checks the horoscopes, so confirm the final time with them. Times are for Mumbai; elsewhere in Maharashtra they differ by a few minutes.';
+const list = kind === 'vivah' ? f.vivah : kind === 'griha' ? f.griha : [];
+const byMonth = new Map<string, typeof list>();
+for (const x of list) { const k = x.date.slice(0, 7); byMonth.set(k, [...(byMonth.get(k) ?? []), x]); }
+// Join windows that touch, and list each nakshatra and tithi once.
+const merged = (w: [string, string, number, number][]) => w.reduce((a, x) => { const l = a[a.length - 1]; if (l && l[1] === x[0]) l[1] = x[1]; else a.push([x[0], x[1]]); return a; }, [] as [string, string][]);
+const nt = (w: [string, string, number, number][]) => [...new Set(w.map((x) => NAKSHATRA[lang][x[2]]))].join(', ') + '; ' + [...new Set(w.map((x) => tithiFull(x[3], lang)))].join(', ');
+const wd = (iso: string) => WEEKDAY[lang][new Date(iso + 'T00:00:00Z').getUTCDay()];
+const shrName = (i: number) => i === 14 ? (mr ? 'पौर्णिमा श्राद्ध' : 'Purnima shraddha') : i === 29 ? (mr ? 'सर्वपित्री अमावास्या' : 'Sarva Pitri Amavasya') : `${tithiFull(i, lang).replace(/^(वद्य|Krishna) /, '')} ${mr ? 'श्राद्ध' : 'shraddha'}`;
+const vr = f.vrats;
+const vrRows = (k: 'pradosh' | 'vinayaki' | 'shivratri') => vr[k];
+---
+<Base lang={lang} title={P.t} description={P.d} path={P.path} crumbs={[{ name: P.t.split(' – ')[0], path: P.path }]}>
+  <h1>{P.t.split(' – ')[0]}</h1>
+  {(kind === 'vivah' || kind === 'griha') && <>
+    <p>{kind === 'vivah' ? (mr ? `2027 मध्ये ${list.length} दिवस विवाहासाठी शुभ आहेत. जुलै ते ऑक्टोबर (चातुर्मास) आणि खरमासात (सूर्य धनु किंवा मीन राशीत) विवाह मुहूर्त नसतात.` : `2027 has ${list.length} days suitable for marriage. There are none from July to October (Chaturmas) or during Kharmas, when the Sun is in Dhanu or Meena.`)
+      : (mr ? `2027 मध्ये ${list.length} दिवस गृहप्रवेशासाठी शुभ आहेत. मंगळवार आणि रविवार टाळले आहेत.` : `2027 has ${list.length} days suitable for griha pravesh. Tuesdays and Sundays are avoided.`)}</p>
+    <p class="note">{NOTE}</p>
+    {[...byMonth].map(([ym, rows]) => <>
+      <h2>{monthLabel(ym, lang)} <small class="muted">({rows.length})</small></h2>
+      <table><thead><tr><th>{u.date}</th><th>{mr ? 'वेळ' : 'Time'}</th><th>{u.nakshatra}, {u.tithi}</th></tr></thead>
+      <tbody>{rows.map((x) => <tr><td><strong>{shortDate(x.date, lang)}</strong><br><small>{wd(x.date)}</small></td><td>{merged(x.w).map((w, i) => <>{i > 0 && <br>}{span(w, lang, x.date)}</>)}</td><td>{nt(x.w)}</td></tr>)}</tbody></table>
+    </>)}
+  </>}
+  {kind === 'shraddha' && <>
+    <p>{mr ? 'भाद्रपद पौर्णिमेपासून सर्वपित्री अमावास्येपर्यंतचा पंधरवडा म्हणजे पितृपक्ष (महालय). दिवंगत व्यक्तीच्या मृत्यूच्या तिथीला त्या पक्षात श्राद्ध करतात. ज्या दिवशी अपराह्ण काळात ती तिथी असते तो श्राद्धाचा दिवस मानला जातो; कुतुप आणि रौहिण मुहूर्त श्राद्धासाठी उत्तम मानतात. तिथी माहीत नसल्यास सर्वपित्री अमावास्येला श्राद्ध करतात.' : 'Pitru Paksha (Mahalaya) is the fortnight from Bhadrapada Purnima to Sarva Pitri Amavasya. Shraddha for a departed person is done on the tithi of their death within this fortnight, on the day whose aparahna that tithi covers; Kutup and Rohina muhurats are preferred. If the tithi is not known, shraddha is done on Sarva Pitri Amavasya.'}</p>
+    <div style="overflow-x:auto"><table><thead><tr><th>{mr ? 'श्राद्ध' : 'Shraddha'}</th><th>{u.date}</th>{C.map((c) => <th>{MUHURAT.kutup[lang]} – {cn(c)}</th>)}<th>{MUHURAT.aparahna[lang]} ({cn('mumbai')})</th></tr></thead>
+    <tbody>{f.shraddha.map((s) => { const r = s.cities.mumbai; return <tr><td>{shrName(s.tithi)}</td><td>{longDate(r.date, lang)}</td>{C.map((c) => <td>{span(s.cities[c].m[0].s, lang, s.cities[c].date)}{s.cities[c].date !== r.date && <><br><small>{shortDate(s.cities[c].date, lang)}</small></>}</td>)}<td>{span(r.m[2].s, lang, r.date)}</td></tr>; })}</tbody></table></div>
+    <p class="muted">{mr ? 'दोन तिथी एकाच दिवशी आल्यास (क्षय तिथी) दोन्ही श्राद्धे त्याच दिवशी होतात.' : 'When two tithis fall on the same day (a kshaya tithi), both shraddhas are done that day.'}</p>
+  </>}
+  {kind === 'vrat' && <>
+    <p>{mr ? 'प्रत्येक व्रत त्याच्या नियमाने मोजले आहे: प्रदोष ज्या दिवशी सायंकाळी (प्रदोष काळात) त्रयोदशी असते, विनायक चतुर्थी ज्या दिवशी मध्याह्नी चतुर्थी असते, आणि मासिक शिवरात्री ज्या रात्री मध्यरात्री चतुर्दशी असते. वेळा मुंबई, पुणे आणि नागपूरच्या.' : 'Each vrat follows its own rule: Pradosh is the day Trayodashi covers the evening (pradosh), Vinayaka Chaturthi the day Chaturthi covers midday, and Masik Shivratri the night Chaturdashi covers midnight. Times are for Mumbai, Pune and Nagpur.'}</p>
+    <h2>{mr ? 'श्रावणी सोमवार आणि मंगळागौर' : 'Shravan Somvar and Mangalagaur'}</h2>
+    <p>{mr ? 'मराठी (अमांत) श्रावणातील सोमवारी शिवाची उपासना आणि उपवास, आणि मंगळवारी नवविवाहिता मंगळागौरीची पूजा करतात.' : 'Mondays of the Marathi (amanta) Shravana are for Shiva and fasting; on Tuesdays newly married women worship Mangalagauri.'}</p>
+    <ul class="list"><li><strong>{mr ? 'श्रावणी सोमवार' : 'Shravan Somvar'}:</strong> {f.shravan.mondays.map((x) => shortDate(x, lang)).join(', ')}</li><li><strong>{mr ? 'मंगळागौर' : 'Mangalagaur'}:</strong> {f.shravan.tuesdays.map((x) => shortDate(x, lang)).join(', ')}</li></ul>
+    {(['pradosh', 'vinayaki', 'shivratri'] as const).map((k) => <>
+      <h2>{k === 'pradosh' ? (mr ? 'प्रदोष व्रत' : 'Pradosh vrat') : k === 'vinayaki' ? (mr ? 'विनायक चतुर्थी' : 'Vinayaka Chaturthi') : (mr ? 'मासिक शिवरात्री' : 'Masik Shivratri')}</h2>
+      <div style="overflow-x:auto"><table><thead><tr><th>{u.date}</th>{C.map((c) => <th>{cn(c)}</th>)}</tr></thead>
+      <tbody>{vrRows(k).map((v) => { const r = v.cities.mumbai; return <tr><td>{longDate(r.date, lang)}<br><small class="muted">{MONTH[lang][v.month]} {v.tithi < 15 ? (mr ? 'शुद्ध' : 'Shukla') : (mr ? 'वद्य' : 'Krishna')}{k === 'pradosh' && ([1, 6].includes(new Date(r.date + 'T00:00:00Z').getUTCDay()) ? (new Date(r.date + 'T00:00:00Z').getUTCDay() === 1 ? (mr ? '; सोम प्रदोष' : '; Som Pradosh') : (mr ? '; शनि प्रदोष' : '; Shani Pradosh')) : '')}</small></td>{C.map((c) => <td>{span(v.cities[c].m[0].s, lang, v.cities[c].date)}</td>)}</tr>; })}</tbody></table></div>
+    </>)}
+  </>}
+  <Remind lang={lang} kind="festivals" />
+  <ul class="list" style="margin-top:1rem">
+    {kind !== 'vivah' && <li><a href={href('/vivah-muhurat-2027/', lang)}>{mr ? 'विवाह मुहूर्त 2027' : 'Vivah muhurat 2027'}</a></li>}
+    {kind !== 'griha' && <li><a href={href('/griha-pravesh-muhurat-2027/', lang)}>{mr ? 'गृहप्रवेश मुहूर्त 2027' : 'Griha pravesh muhurat 2027'}</a></li>}
+    {kind !== 'shraddha' && <li><a href={href('/pitru-paksha-2027/', lang)}>{mr ? 'पितृपक्ष 2027' : 'Pitru Paksha 2027'}</a></li>}
+    {kind !== 'vrat' && <li><a href={href('/vrat-2027/', lang)}>{mr ? 'मासिक व्रते 2027' : 'Monthly vrats 2027'}</a></li>}
+    <li><a href={href('/festivals/2027/', lang)}>{u.festivals} 2027</a></li>
+  </ul>
+</Base>

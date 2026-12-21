@@ -40,6 +40,15 @@
 - **Speculation Rules** prerender prev/next day and month links on hover/touch ("moderate").
 - **Analytics:** only Cloudflare Web Analytics (token in config) plus the optional anonymous counter Worker. `/stats/` shows the counter's numbers with a key you type.
 
+## Added after the customer review (Dec 2026)
+- **Choghadiya** on every day page (day and night, from the engine), with the current one highlighted live.
+- **Festivals added:** Vat Purnima (Jyeshtha Purnima, forenoon), Hartalika (Bhadrapada S3), Gauri Avahan and Visarjan (Anuradha and Mula nakshatra: the Bhadrapada Shukla day with the most daylight in the nakshatra), Rangpanchami (Phalguna K5), Datta Jayanti (Margashirsha Purnima, pradosh), Shivjayanti by tithi (Phalguna K3; the page states the government date of 19 Feb too).
+- **Monthly vrats** by their own rules: Pradosh (Trayodashi at pradosh), Vinayaka Chaturthi (madhyahna), Masik Shivratri (nishita); Shravan Mondays and Mangalagaur Tuesdays of amanta Shravana. The old sunrise-tithi vrat label is now used only for Durgashtami/Kalashtami.
+- **Pitru Paksha:** Bhadrapada Purnima plus every amanta Bhadrapada Krishna tithi by aparahna coverage, with Kutup, Rohina and Aparahna times.
+- **Vivah and griha pravesh muhurat** (Mumbai times). Rules are listed on /methodology/. They were **calibrated against published 2027 lists**: the first draft (rikta tithis excluded, only Vyatipata/Vaidhriti excluded) disagreed; the final rules allow rikta tithis, exclude eight bad yogas and the first pada of Magha/Mula, and match the reference vivah dates for Jan–Feb exactly. No lagna and no horoscope matching: every page tells users to confirm with their priest.
+- Windows shorter than 5 minutes are dropped; the reference lists include a 7-minute window, which we keep.
+- **Hosting:** your Oracle VM with Caddy (automatic Let's Encrypt) on a DuckDNS subdomain instead of Cloudflare Pages. The nightly rebuild is a systemd timer at 18:35 UTC (= 00:05 IST; UTC because older systemd can't take a time-zone name). Publishing copies to a new folder and swaps, so visitors never see a half-written site. The Cloudflare `_headers` rules are repeated in the Caddyfile.
+
 ## Things that need your decision
 1. **Site name.** "पंचांग" is a placeholder in `config.ts` and the manifest. A short brandable Marathi name (e.g. "दिनदर्शिका", "तिथी", "आजचा दिवस") plus a domain should be chosen before launch posts.
 2. **Contact email** in `config.ts` (currently hello@example.com).

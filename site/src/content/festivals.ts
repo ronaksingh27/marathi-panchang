@@ -628,6 +628,178 @@ export const FEST: Record<string, FestText> = {
       ],
     },
   },
+  'vat-purnima': {
+    related: 'purnima',
+    mr: {
+      name: 'वटपौर्णिमा', short: 'ज्येष्ठ पौर्णिमा; सुवासिनींचे वडाचे पूजन.',
+      body: [
+        'ज्येष्ठ पौर्णिमेला सावित्रीने यमराजाकडून सत्यवानाचे प्राण परत मिळवले, या कथेच्या स्मरणार्थ वटपौर्णिमा साजरी होते. महाराष्ट्रात सुवासिनी पतीच्या दीर्घायुष्यासाठी हे व्रत करतात.',
+        'सकाळी नटूनथटून, हिरवा चुडा आणि नथ घालून स्त्रिया वडाच्या झाडाखाली जमतात. वडाला हळदीकुंकू, फुले, फळे आणि पाच प्रकारची फळे अर्पण करून सुताचा धागा झाडाभोवती सात वेळा गुंडाळतात आणि सावित्री-सत्यवानाची कथा ऐकतात. आंबे, फणस आणि जांभळांचे वाण दिले जाते. अनेक जणी दिवसभर उपवास करतात; शहरांत वडाची फांदी घरी आणून पूजा करण्याऐवजी आता प्रत्यक्ष झाडाजवळ पूजा करण्याचा आग्रह धरला जातो, कारण फांद्या तोडल्याने झाडांचे नुकसान होते.',
+        'पूजा सकाळच्या पूर्वाह्ण काळात, पौर्णिमा असताना करतात.',
+      ],
+      faq: [
+        ['वटपौर्णिमेची पूजा कोणत्या वेळी करावी?', 'सकाळी पूर्वाह्ण काळात, पौर्णिमा असताना; प्रत्येक शहराची वेळ तक्त्यात आहे.'],
+        ['वडाभोवती धागा किती वेळा गुंडाळतात?', 'परंपरेनुसार सात वेळा, प्रदक्षिणा घालत.'],
+      ],
+    },
+    en: {
+      name: 'Vat Purnima', short: 'Jyeshtha Purnima; married women worship the banyan.',
+      body: [
+        'Vat Purnima falls on Jyeshtha Purnima and recalls Savitri winning back Satyavan\'s life from Yama. In Maharashtra married women keep this vrat for their husbands\' long life.',
+        'Dressed in their best, with green bangles and a nath, women gather under a banyan tree. They offer haldi-kunku, flowers and five kinds of fruit, wind a cotton thread around the trunk seven times and listen to the story of Savitri and Satyavan. Mangoes, jackfruit and jamun are exchanged as vaan. Many fast through the day. Cities now encourage worship at a living tree rather than breaking off branches to take home, which harms the trees.',
+        'The puja is done in the forenoon while Purnima lasts.',
+      ],
+      faq: [
+        ['When should the Vat Purnima puja be done?', 'In the forenoon while Purnima lasts; the table gives each city\'s time.'],
+        ['How many times is the thread wound round the banyan?', 'Seven times, walking around the tree.'],
+      ],
+    },
+  },
+  hartalika: {
+    mr: {
+      name: 'हरतालिका', short: 'भाद्रपद शुद्ध तृतीया; गणपतीच्या आदल्या दिवशी पार्वतीचे व्रत.',
+      body: [
+        'पार्वतीने शंकर पती म्हणून मिळावेत यासाठी कठोर तप केले. तिच्या सख्यांनी तिला वनात नेले, म्हणून "हरित (नेलेली) + आलिका (सखी)" यावरून हरतालिका हे नाव पडले अशी कथा आहे. गणेश चतुर्थीच्या आदल्या दिवशी, भाद्रपद शुद्ध तृतीयेला हे व्रत येते.',
+        'महाराष्ट्रात कुमारिका चांगला पती मिळावा म्हणून आणि सुवासिनी सौभाग्यासाठी हे व्रत करतात. वाळूचे किंवा मातीचे शिवलिंग आणि पार्वती-सखींच्या मूर्ती करून पत्री, फुले आणि सोळा प्रकारच्या पानांनी पूजा करतात. अनेक जणी निर्जळ उपवास करतात आणि रात्री जागरण करून भजन-गाणी म्हणतात. दुसऱ्या दिवशी उत्तरपूजा करून व्रत सोडले जाते आणि त्याच दिवशी गणपतीचे आगमन होते.',
+      ],
+      faq: [
+        ['हरतालिकेची पूजा कोणत्या वेळी?', 'सकाळी पूर्वाह्ण काळात, तृतीया असताना; वेळ तक्त्यात आहे.'],
+        ['हरतालिकेचा उपवास कधी सोडतात?', 'दुसऱ्या दिवशी सकाळी उत्तरपूजा झाल्यावर.'],
+      ],
+    },
+    en: {
+      name: 'Hartalika', short: 'Bhadrapada Shukla Tritiya; Parvati\'s vrat, the day before Ganpati.',
+      body: [
+        'Parvati did hard penance to win Shiva as her husband, and her friends led her away into the forest; the name joins harita (taken away) and alika (friend). The vrat falls on Bhadrapada Shukla Tritiya, the day before Ganesh Chaturthi.',
+        'In Maharashtra unmarried girls keep it for a good husband and married women for a long married life. A Shiva linga and figures of Parvati and her friends are made of sand or clay and worshipped with patri, flowers and sixteen kinds of leaves. Many fast without water and stay up singing at night. The next morning, after the closing puja, the fast is broken, and Ganpati arrives the same day.',
+      ],
+      faq: [
+        ['When is the Hartalika puja?', 'In the forenoon while Tritiya lasts; the time is in the table.'],
+        ['When is the Hartalika fast broken?', 'The next morning after the closing puja.'],
+      ],
+    },
+  },
+  'gauri-avahan': {
+    mr: {
+      name: 'गौरी आवाहन (ज्येष्ठा गौरी)', short: 'अनुराधा नक्षत्रावर गौरींचे आगमन; ज्येष्ठेवर पूजन, मूळावर विसर्जन.',
+      body: [
+        'गणेशोत्सवात भाद्रपद शुद्ध पक्षात अनुराधा नक्षत्र असलेल्या दिवशी गौरी (ज्येष्ठा-कनिष्ठा, महालक्ष्मी) घरी येतात. दुसऱ्या दिवशी ज्येष्ठा नक्षत्रावर पूजन आणि तिसऱ्या दिवशी मूळ नक्षत्रावर विसर्जन होते. म्हणून गौरींच्या तारखा तिथीवर नव्हे तर नक्षत्रावर ठरतात.',
+        'दारापासून घरापर्यंत गौरींची पावले काढून, "गौरी आली, कोणत्या पावली?" असे विचारत त्यांना घरात आणतात. मुखवटे, साड्या आणि दागिन्यांनी सजवलेल्या गौरी गणपतीजवळ बसवल्या जातात. पूजनाच्या दिवशी सोळा भाज्या, पुरणपोळी, करंज्या आणि फराळाचा नैवेद्य असतो, आणि हळदीकुंकवाला सुवासिनी येतात. विदर्भ-मराठवाड्यात महालक्ष्मी म्हणून हाच उत्सव मोठ्या थाटात होतो.',
+      ],
+      faq: [
+        ['गौरी आवाहनाचा मुहूर्त कोणता?', 'दिवसा अनुराधा नक्षत्र असतानाचा काळ; वेळ तक्त्यात आहे.'],
+        ['गौरी विसर्जन कधी?', 'मूळ नक्षत्र असलेल्या दिवशी; त्याचे स्वतंत्र पान आहे.'],
+      ],
+    },
+    en: {
+      name: 'Gauri Avahan (Jyeshtha Gauri)', short: 'Gauri arrives on Anuradha; puja on Jyeshtha, farewell on Mula.',
+      body: [
+        'During Ganeshotsav, the Gauris (Jyeshtha and Kanishtha, or Mahalakshmi) arrive on the day of Bhadrapada Shukla paksha that has Anuradha nakshatra. They are worshipped the next day on Jyeshtha and bid farewell on the third day on Mula, so their dates follow the nakshatra, not the tithi.',
+        'Footprints of the Gauris are drawn from the door into the house, and they are led in with the question "Gauri aali, konatya pavali?" Decorated masks, saris and jewellery make up the figures, seated beside Ganpati. The puja day brings a meal of sixteen vegetables, puranpoli and karanji, and married women come for haldi-kunku. In Vidarbha and Marathwada the same festival is a grand Mahalakshmi celebration.',
+      ],
+      faq: [
+        ['What is the Gauri Avahan muhurat?', 'The daytime while Anuradha nakshatra lasts; the time is in the table.'],
+        ['When is Gauri Visarjan?', 'On the day with Mula nakshatra; it has its own page.'],
+      ],
+    },
+  },
+  'gauri-visarjan': {
+    mr: {
+      name: 'गौरी विसर्जन', short: 'मूळ नक्षत्रावर गौरींना निरोप.',
+      body: [
+        'गौरी आवाहनानंतर तिसऱ्या दिवशी, मूळ नक्षत्र असताना गौरींचे विसर्जन होते. अनेक घरांत याच दिवशी पाच दिवसांच्या गणपतीचेही विसर्जन केले जाते.',
+        'विसर्जनापूर्वी गौरींची उत्तरपूजा, आरती आणि दही-भाताचा किंवा खिरीचा नैवेद्य असतो. सुवासिनी गौरींच्या ओटीत तांदूळ, नारळ आणि हळदीकुंकू घालतात. मुखवटे जपून ठेवले जातात आणि गौरींच्या जागी ठेवलेले धान्य किंवा पत्री विहिरीत, नदीत किंवा आता कृत्रिम तलावात विसर्जित केली जाते. "पुढच्या वर्षी लवकर या" अशा शब्दांत गौरींना निरोप दिला जातो.',
+      ],
+      faq: [
+        ['गौरी विसर्जनाची वेळ कोणती?', 'दिवसा मूळ नक्षत्र असतानाचा काळ; वेळ तक्त्यात आहे.'],
+        ['गौरी किती दिवस असतात?', 'साधारण तीन दिवस: आवाहन, पूजन आणि विसर्जन.'],
+      ],
+    },
+    en: {
+      name: 'Gauri Visarjan', short: 'Farewell to the Gauris on Mula nakshatra.',
+      body: [
+        'On the third day after Gauri Avahan, while Mula nakshatra lasts, the Gauris are bid farewell. Many homes immerse their five-day Ganpati the same day.',
+        'Before the farewell there is a closing puja, an aarti and an offering of curd-rice or kheer. Married women fill the Gauris\' laps with rice, a coconut and haldi-kunku. The masks are put away carefully, and the grain or patri kept in the Gauris\' place is immersed in a well, river or, increasingly, an artificial tank. The Gauris are sent off with "come back soon next year".',
+      ],
+      faq: [
+        ['When is the Gauri Visarjan?', 'In the daytime while Mula nakshatra lasts; the time is in the table.'],
+        ['How many days do the Gauris stay?', 'Usually three: arrival, puja and farewell.'],
+      ],
+    },
+  },
+  'datta-jayanti': {
+    related: 'purnima',
+    mr: {
+      name: 'दत्त जयंती', short: 'मार्गशीर्ष पौर्णिमा; प्रदोष काळी श्री दत्तात्रेय जन्मोत्सव.',
+      body: [
+        'मार्गशीर्ष पौर्णिमेला सायंकाळी, प्रदोष काळात भगवान दत्तात्रेयांचा जन्म झाला अशी परंपरा आहे. ब्रह्मा, विष्णू आणि महेश यांचे एकत्रित रूप मानले जाणारे दत्त महाराष्ट्रात विशेष पूजले जातात.',
+        'दत्त मंदिरांत आठवडाभर आधीपासून गुरुचरित्र पारायण चालते. जयंतीच्या दिवशी संध्याकाळी पाळणा, भजन आणि सुंठवडा प्रसाद होतो. माहूर, नरसोबाची वाडी, औदुंबर, गाणगापूर (कर्नाटक सीमेवर) आणि अक्कलकोट येथे मोठी यात्रा भरते. अनेक घरांत "दिगंबरा दिगंबरा श्रीपाद वल्लभ दिगंबरा" या जपाने दिवस साजरा होतो.',
+      ],
+      faq: [
+        ['दत्त जन्माची वेळ कोणती?', 'सूर्यास्तानंतरचा प्रदोष काळ, पौर्णिमा असताना; वेळ तक्त्यात आहे.'],
+        ['गुरुचरित्र पारायण कधी सुरू करतात?', 'अनेक ठिकाणी जयंतीच्या आठवडाभर आधी सुरू करून जयंतीला समाप्ती करतात.'],
+      ],
+    },
+    en: {
+      name: 'Datta Jayanti', short: 'Margashirsha Purnima; Shri Dattatreya\'s birth at pradosh.',
+      body: [
+        'Tradition holds that Dattatreya was born in the evening, in pradosh, on Margashirsha Purnima. Seen as the combined form of Brahma, Vishnu and Shiva, Datta is especially revered in Maharashtra.',
+        'Datta temples hold readings of the Gurucharitra through the week before. On the day, the evening brings a cradle ceremony, bhajans and sunthavada prasad. Large yatras gather at Mahur, Narsobachi Wadi, Audumbar, Ganagapur (just across the Karnataka border) and Akkalkot, and many homes chant "Digambara Digambara Shripad Vallabh Digambara".',
+      ],
+      faq: [
+        ['When is Datta\'s birth celebrated?', 'In pradosh after sunset while Purnima lasts; the time is in the table.'],
+        ['When does the Gurucharitra reading begin?', 'In many places a week before, ending on Datta Jayanti.'],
+      ],
+    },
+  },
+  rangpanchami: {
+    mr: {
+      name: 'रंगपंचमी', short: 'फाल्गुन वद्य पंचमी; महाराष्ट्रातील रंगांचा दिवस.',
+      body: [
+        'होळीनंतर पाच दिवसांनी, फाल्गुन वद्य पंचमीला रंगपंचमी येते. उत्तर भारतात होळीच्या दुसऱ्या दिवशी रंग खेळले जातात, तर महाराष्ट्र आणि मध्य प्रदेशात मुख्य रंगोत्सव रंगपंचमीला होतो.',
+        'सकाळपासून गल्लोगल्ली रंग, पिचकाऱ्या आणि गाणी असतात. इंदूर आणि नाशिकमधील रंगपंचमी विशेष प्रसिद्ध आहे; नाशिकच्या जुन्या भागात "रहाड" म्हणजे रंगाने भरलेल्या मोठ्या कुंडांत उड्या मारण्याची परंपरा आहे. घरी पुरणपोळी किंवा श्रीखंड-पुरी होते. नैसर्गिक रंग आणि कमी पाणी वापरण्याचा आग्रह आता वाढत आहे.',
+      ],
+      faq: [
+        ['2027 मध्ये रंगपंचमी कधी?', 'सूर्योदयाला फाल्गुन वद्य पंचमी असलेल्या दिवशी; तारीख तक्त्यात आहे.'],
+        ['महाराष्ट्रात रंग होळीच्या दुसऱ्या दिवशी का नाही?', 'धूलिवंदनाला थोडे रंग खेळतात, पण परंपरेनुसार मुख्य रंगोत्सव रंगपंचमीला होतो.'],
+      ],
+    },
+    en: {
+      name: 'Rangpanchami', short: 'Phalguna Krishna Panchami; Maharashtra\'s day of colours.',
+      body: [
+        'Rangpanchami falls five days after Holi, on Phalguna Krishna Panchami. North India plays colours the day after Holi, but in Maharashtra and Madhya Pradesh the main festival of colours is Rangpanchami.',
+        'From morning the lanes fill with colour, pichkaris and songs. Indore and Nashik are famous for it; in old Nashik people jump into rahads, large tanks of coloured water. At home there is puranpoli or shrikhand-puri. Natural colours and saving water are increasingly encouraged.',
+      ],
+      faq: [
+        ['When is Rangpanchami 2027?', 'On the day Phalguna Krishna Panchami holds at sunrise; the date is in the table.'],
+        ['Why aren\'t colours played the day after Holi in Maharashtra?', 'Some are, on Dhulivandan, but by tradition the main festival of colours is Rangpanchami.'],
+      ],
+    },
+  },
+  'shivjayanti-tithi': {
+    mr: {
+      name: 'शिवजयंती (तिथीनुसार)', short: 'फाल्गुन वद्य तृतीया; छत्रपती शिवाजी महाराजांची जयंती तिथीनुसार.',
+      body: [
+        'छत्रपती शिवाजी महाराजांची जयंती महाराष्ट्रात दोन प्रकारे साजरी होते. राज्य सरकार इंग्रजी तारखेनुसार 19 फेब्रुवारीला शासकीय सुट्टी देते, तर अनेक संस्था आणि मंडळे पारंपरिक पंचांगानुसार फाल्गुन वद्य तृतीयेला जयंती साजरी करतात. या पानावर तिथीनुसार येणारी तारीख दिली आहे.',
+        'या दिवशी गडकिल्ल्यांवर आणि शिवनेरीवर कार्यक्रम होतात, मिरवणुका निघतात, पोवाडे गायले जातात आणि घरोघरी महाराजांच्या प्रतिमेचे पूजन होते. शाळा आणि मंडळे व्याख्याने, नाटके आणि स्पर्धा भरवतात.',
+      ],
+      faq: [
+        ['शिवजयंती दोन दिवशी का साजरी होते?', 'शासकीय जयंती 19 फेब्रुवारीला असते; तिथीनुसार जयंती फाल्गुन वद्य तृतीयेला येते. दोन्ही परंपरा पाळल्या जातात.'],
+        ['2027 मध्ये तिथीनुसार शिवजयंती कधी?', 'सूर्योदयाला फाल्गुन वद्य तृतीया असलेल्या दिवशी; तारीख तक्त्यात आहे.'],
+      ],
+    },
+    en: {
+      name: 'Shivjayanti (by tithi)', short: 'Phalguna Krishna Tritiya; Chhatrapati Shivaji Maharaj\'s birth anniversary by tithi.',
+      body: [
+        'Chhatrapati Shivaji Maharaj\'s birth anniversary is marked in Maharashtra in two ways. The state government\'s holiday is on 19 February by the English calendar, while many organisations and mandals celebrate on Phalguna Krishna Tritiya by the traditional panchang. This page gives the date by tithi.',
+        'Forts and Shivneri hold events, processions go out, powadas are sung and homes worship the Maharaj\'s portrait. Schools and mandals hold talks, plays and competitions.',
+      ],
+      faq: [
+        ['Why is Shivjayanti celebrated on two days?', 'The government date is 19 February; the tithi date falls on Phalguna Krishna Tritiya. Both traditions are followed.'],
+        ['When is Shivjayanti by tithi in 2027?', 'On the day Phalguna Krishna Tritiya holds at sunrise; the date is in the table.'],
+      ],
+    },
+  },
 };
 
 export const FEST_ORDER = Object.keys(FEST);

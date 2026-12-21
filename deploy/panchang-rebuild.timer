@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily panchang rebuild at 00:05 IST (18:35 UTC)
+
+[Timer]
+OnCalendar=*-*-* 18:35:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

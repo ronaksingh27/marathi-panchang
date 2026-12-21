@@ -25,11 +25,8 @@ export function subhashitaFor(iso: string) {
 
 /** Monthly observances from the tithi at sunrise (no predictions, only what the day is). */
 export function vratFor(tithiAtSunrise: number, l: Lang): string | null {
-  const m: Record<number, [string, string]> = {
-    3: ['विनायक चतुर्थी', 'Vinayaka Chaturthi'], 10: ['एकादशी', 'Ekadashi'], 25: ['एकादशी', 'Ekadashi'],
-    12: ['प्रदोष', 'Pradosh'], 27: ['प्रदोष', 'Pradosh'], 28: ['मासिक शिवरात्री', 'Masik Shivratri'],
-    14: ['पौर्णिमा', 'Purnima'], 29: ['अमावास्या', 'Amavasya'], 7: ['दुर्गाष्टमी', 'Durgashtami'], 22: ['कालाष्टमी', 'Kalashtami'],
-  };
+  // The other monthly vrats (Ekadashi, Pradosh, Vinayaki, Sankashti, Shivratri, Purnima, Amavasya) come from their own rules.
+  const m: Record<number, [string, string]> = { 7: ['दुर्गाष्टमी', 'Durgashtami'], 22: ['कालाष्टमी', 'Kalashtami'] };
   const v = m[tithiAtSunrise]; return v ? (l === 'mr' ? v[0] : v[1]) : null;
 }
 
@@ -39,6 +36,12 @@ export function festLabel(slug: string, l: Lang): { name: string; path: string |
     const n = slug.slice(9); return { name: `${EKADASHI[n]?.[l] ?? n} ${l === 'mr' ? 'एकादशी' : 'Ekadashi'}`, path: '/ekadashi-2027/' };
   }
   if (slug === 'sankashti') return { name: l === 'mr' ? 'संकष्टी चतुर्थी' : 'Sankashti Chaturthi', path: '/sankashti-2027/' };
+  const M: Record<string, [string, string, string]> = {
+    pradosh: ['प्रदोष', 'Pradosh', '/vrat-2027/'], vinayaki: ['विनायक चतुर्थी', 'Vinayaka Chaturthi', '/vrat-2027/'],
+    'masik-shivratri': ['मासिक शिवरात्री', 'Masik Shivratri', '/vrat-2027/'], shraddha: ['श्राद्ध (पितृपक्ष)', 'Shraddha (Pitru Paksha)', '/pitru-paksha-2027/'],
+    'shravan-somvar': ['श्रावणी सोमवार', 'Shravan Somvar', '/vrat-2027/'], mangalagaur: ['मंगळागौर', 'Mangalagaur', '/vrat-2027/'],
+  };
+  if (M[slug]) return { name: l === 'mr' ? M[slug][0] : M[slug][1], path: M[slug][2] };
   if (slug === 'purnima') return { name: l === 'mr' ? 'पौर्णिमा' : 'Purnima', path: '/purnima-amavasya-2027/' };
   if (slug === 'amavasya') return { name: l === 'mr' ? 'अमावास्या' : 'Amavasya', path: '/purnima-amavasya-2027/' };
   const f = FEST[slug]; if (f) return { name: f[l].name, path: `/festivals/${slug}-2027/` };
@@ -46,6 +49,6 @@ export function festLabel(slug: string, l: Lang): { name: string; path: string |
 }
 /** Major festivals first, then lists. */
 export function sortFest(f: string[]) {
-  const rank = (s: string) => (FEST[s] ? 0 : s.startsWith('ekadashi') ? 1 : s === 'sankashti' ? 2 : 3);
+  const rank = (s: string) => (FEST[s] ? 0 : s.startsWith('ekadashi') ? 1 : s === 'sankashti' ? 2 : s === 'purnima' || s === 'amavasya' ? 4 : 3);
   return [...new Set(f)].sort((a, b) => rank(a) - rank(b));
 }

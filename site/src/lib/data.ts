@@ -11,7 +11,7 @@ export interface Day {
   d: string; w: number; sr: string; ss: string; sr2: string; mr: string | null; mset: string | null;
   t: [number, string][]; n: [number, string][]; y: [number, string][]; k: [number, string][];
   mrs: [number, string][]; srs: number; mo: { i: number; a: boolean }; sk: number; sv: number;
-  rk: Span; yg: Span; gk: Span; ab: Span; bm: Span; dm: Span[]; f: string[];
+  cg: [string, string, string][]; rk: Span; yg: Span; gk: Span; ab: Span; bm: Span; dm: Span[]; f: string[];
 }
 export interface City { slug: string; en: string; mr: string; lat: number; lon: number; rank: number; dayPages: boolean }
 export interface Muh { k: string; s: Span; at: string | null }
@@ -23,6 +23,11 @@ export interface Festivals {
   sankashti: { month: number; cities: Record<string, CityFest> }[];
   purnimaAmavasya: { tithi: number; month: number; adhik: boolean; cities: Record<string, CityFest> }[];
   months: { i: number; adhik: boolean; shaka: number; start: string; end: string }[];
+  vrats: Record<'pradosh' | 'vinayaki' | 'shivratri', { tithi: number; month: number; cities: Record<string, CityFest> }[]>;
+  shraddha: { tithi: number; cities: Record<string, CityFest> }[];
+  shravan: { mondays: string[]; tuesdays: string[] };
+  vivah: { date: string; w: [string, string, number, number][] }[];
+  griha: { date: string; w: [string, string, number, number][] }[];
 }
 
 export const cities: City[] = fs.readFileSync(path.join(DATA, 'cities.tsv'), 'utf8').split('\n')

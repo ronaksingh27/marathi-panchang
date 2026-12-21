@@ -1,0 +1,9 @@
+[Unit]
+Description=Rebuild Marathi Panchang so "today" pages roll over
+After=network-online.target
+
+[Service]
+Type=oneshot
+User={USER}
+EnvironmentFile=/etc/default/panchang
+ExecStart={REPO_DIR}/deploy/rebuild.sh

@@ -1,0 +1,32 @@
+# /etc/caddy/Caddyfile (written by setup-vm.sh). HTTPS is automatic.
+{DOMAIN} {
+	root * /var/www/panchang
+	encode zstd gzip
+	file_server
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "geolocation=(), camera=(), microphone=()"
+		Strict-Transport-Security "max-age=31536000"
+		Cache-Control "public, max-age=300, stale-while-revalidate=86400"
+	}
+	@hashed path /_astro/*
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+	@images path /og/* *.png
+	header @images Cache-Control "public, max-age=86400, stale-while-revalidate=604800"
+	@sw path /sw.js
+	header @sw Cache-Control "no-cache"
+
+	handle_errors {
+		rewrite * /404.html
+		file_server
+	}
+	log {
+		output file /var/log/caddy/panchang.log {
+			roll_size 10mb
+			roll_keep 5
+		}
+		format json
+	}
+}

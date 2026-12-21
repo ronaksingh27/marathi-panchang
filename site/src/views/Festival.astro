@@ -41,7 +41,12 @@ const ruleText: Record<string, [string, string]> = {
   parana: ['सूर्योदयाला एकादशी असलेला दिवस (स्मार्त पद्धत) घेतला जातो.', 'The day with Ekadashi at sunrise (smarta rule) is taken.'],
 };
 const ruleK = slug === 'tulsi-vivah' ? 'sunrise' : (mainKeys[0] === 'sankranti' ? '' : mainKeys[0]);
-const why = isSolar
+const isNak = slug.startsWith('gauri-');
+const why = isNak
+  ? (lang === 'mr'
+    ? `गौरींच्या तारखा नक्षत्रावर ठरतात. 2027 मध्ये ${slug === 'gauri-avahan' ? 'अनुराधा' : 'मूळ'} नक्षत्र ${time(ref.tithi![0], lang, '')} पासून ${time(ref.tithi![1], lang, '')} पर्यंत आहे. भाद्रपद शुद्ध पक्षात ज्या दिवशी दिवसा हे नक्षत्र सर्वाधिक काळ असते तो दिवस घेतला आहे: ${ldate}.`
+    : `The Gauri dates follow the nakshatra. In 2027 ${slug === 'gauri-avahan' ? 'Anuradha' : 'Mula'} runs from ${time(ref.tithi![0], lang, '')} to ${time(ref.tithi![1], lang, '')}. The day in Bhadrapada Shukla paksha with the most daylight in this nakshatra is taken: ${ldate}.`)
+  : isSolar
   ? (lang === 'mr'
     ? `सूर्य ${time(ref.m[0].at, lang, '')} या क्षणी मकर राशीत प्रवेश करतो (लाहिरी अयनांश, सायन नव्हे). ${ref.note === 'after-sunset' ? 'हा क्षण सूर्यास्तानंतर असल्याने पुण्यकाळ दुसऱ्या दिवशी सूर्योदयापासून सूर्यास्तापर्यंत आहे.' : ''}`
     : `The Sun enters sidereal Makara at ${time(ref.m[0].at, lang, '')} (Lahiri ayanamsa). ${ref.note === 'after-sunset' ? 'That is after sunset, so the punya kaal is the next day from sunrise to sunset.' : ''}`)
@@ -71,7 +76,7 @@ const nextFest = festivals().festivals.filter((f) => FEST[f.slug] && f.cities[RE
   <dl class="answer">
     <div class="big"><dt>{u.date}</dt><dd>{ldate}{!sameDate && <small>{lang === 'mr' ? 'काही शहरांत तारीख वेगळी; खालील तक्ता पहा.' : 'Some cities differ; see the table below.'}</small>}</dd></div>
     {ref.m.filter((m) => m.k !== 'harivasara-end').map((m) => <div><dt>{MUHURAT[m.k]?.[lang] ?? m.k} ({lang === 'mr' ? 'मुंबई' : 'Mumbai'})</dt><dd>{m.s ? span(m.s, lang, date) : time(m.at, lang, date)}</dd></div>)}
-    {!isSolar && ref.tithi && <div><dt>{u.tithi}</dt><dd>{span(ref.tithi, lang, date)}</dd></div>}
+    {!isSolar && ref.tithi && <div><dt>{isNak ? u.nakshatra : u.tithi}</dt><dd>{span(ref.tithi, lang, date)}</dd></div>}
   </dl>
 
   <h2>{lang === 'mr' ? `${t.name} विषयी` : `About ${t.name}`}</h2>

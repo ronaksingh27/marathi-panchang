@@ -26,6 +26,10 @@ const sorted = [...cities].sort((a, b) => (lang === 'mr' ? a.mr.localeCompare(b.
   </form>
   {nf && <p class="note" id="countdown"><a href={href(`/festivals/${nf.slug}-2027/`, lang)}>{FEST[nf.slug][lang].name}</a> {u.inDays(daysBetween(iso, nf.date))} ({longDate(nf.date, lang, false)})</p>}
   <DayView d={d} city={city} lang={lang} live title={lang === 'mr' ? `आजचे पंचांग – पुणे` : `Today's panchang – Pune`} />
+  <h2>{lang === 'mr' ? '2027 चे मुहूर्त आणि दिनदर्शिका' : 'Muhurats and lists for 2027'}</h2>
+  <ul class="list" style="columns:2;column-gap:1rem">
+    {[['/vivah-muhurat-2027/', 'विवाह मुहूर्त', 'Vivah muhurat'], ['/griha-pravesh-muhurat-2027/', 'गृहप्रवेश मुहूर्त', 'Griha pravesh'], ['/festivals/2027/', 'सण आणि उत्सव', 'Festivals'], ['/ekadashi-2027/', 'एकादशी', 'Ekadashi'], ['/sankashti-2027/', 'संकष्टी चतुर्थी', 'Sankashti'], ['/vrat-2027/', 'मासिक व्रते', 'Monthly vrats'], ['/pitru-paksha-2027/', 'पितृपक्ष', 'Pitru Paksha'], ['/purnima-amavasya-2027/', 'पौर्णिमा-अमावास्या', 'Purnima, Amavasya']].map(([p, m, e]) => <li style="break-inside:avoid"><a href={href(p, lang)}>{lang === 'mr' ? m : e}</a></li>)}
+  </ul>
   <h2>{lang === 'mr' ? 'सर्व शहरे' : 'All cities'}</h2>
   <ul class="list" style="columns:2;column-gap:1rem">{sorted.map((c) => <li style="break-inside:avoid"><a href={href(`/${c.slug}/`, lang)}>{lang === 'mr' ? c.mr : c.en}</a></li>)}</ul>
 </Base>

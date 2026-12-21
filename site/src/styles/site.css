@@ -56,6 +56,7 @@ footer{margin-top:2.5rem;padding:1rem 0 2rem;border-top:1px solid var(--rule);fo
 footer .motif{display:block;width:100%;height:10px;margin-bottom:1rem;color:var(--sun)}
 footer nav{display:flex;flex-wrap:wrap;gap:.2rem 1rem;margin:.4rem 0}
 footer a{display:inline-block;min-height:44px;line-height:44px}
+.chog{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem}.chog h3{margin-top:.4rem}.chog li{display:flex;justify-content:space-between;align-items:center;gap:.4rem;font-size:.9rem;padding:.4rem 0}.chog .chip{min-height:1.7rem;font-size:.85rem}.chog .now{outline:2px solid var(--sun);outline-offset:2px;border-radius:6px}@media (max-width:30rem){.chog{grid-template-columns:1fr}}
 .ad{min-height:280px;margin:1.5rem 0;background:var(--paper2)}
 select{font:inherit;min-height:44px;padding:0 .6rem;border-radius:8px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);max-width:100%}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}

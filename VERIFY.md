@@ -146,3 +146,21 @@ Changes made after looking at them:
 - Arc labels enlarged from 11 to 13 px.
 - OG images: resvg mis-shaped Devanagari (matras reordered, spaces lost); switched to headless Chrome rendering.
 - The key answer (tithi now, with end time; nakshatra; sunrise/sunset; current period chip) is above the fold at 360×800 in both themes.
+
+## 8. Additions (Dec 2026): muhurat lists and new festivals
+
+**Vivah muhurat 2027 (83 days, Mumbai)** vs the Marathi/Drik-style 2027 lists (hindu-blog.com, wedmegood.com, vedicfeed.com):
+- January: ours 15, 18, 19, 20, 24, 26, 27, 30, 31 – **exact match**.
+- February: ours 2, 3, 9, 10, 11, 14, 15, 21, 22, 25, 26, 27, 28 – **exact match**.
+- March: ours 1, 2, 3, 4, 9, 10, 11, 14, 15; reference 1, 2, 3, 4, 9, 10, 14. 11 Mar is also in another reference (theweddingfocus.com); 15 Mar is the morning after the 14 Mar night window, which the reference folds into 14 Mar. Treated as a convention difference.
+- Window times agree to the minute where checked (e.g. 27 Feb Anuradha ends with Saptami at 21:55, reference 21:54; 15 Jan ends at 14:14, reference 14:10).
+
+**Griha pravesh 2027 (47 days)** vs ganeshaspeaks.com/vedicfeed.com month counts (44–45 days): Jan 1/1, Feb 7/7, Mar 9/10, Apr 1/1, May 8/8, Nov 8/8. Specific dates checked: 1 Jan, 10 Feb, 27 Feb, 3 Mar, 31 Mar, 14 Jun, 1 Nov, 4 Nov all present; 5 Jun (a night window) missing in ours.
+
+**How the rules were calibrated:** first draft excluded rikta tithis and only Vyatipata/Vaidhriti → 66 vivah days that disagreed with the reference. The reference's window boundaries matched yoga ends exactly (Atiganda ending 20:18 on 26 Jan and 11:27 on 21 Feb) and Magha/Mula first-pada boundaries, so those rules were added; rikta tithis, Krishna Ashtami and Vyaghata yoga are allowed. Griha pravesh additionally excludes Sundays, which brought February and May to exactly the reference counts.
+
+**New festivals vs Indian references (hindu-blog.com, bhaktibharat.com):** Vat Purnima 18 Jun ✓, Hartalika 3 Sep ✓, Rangpanchami 27 Mar ✓, Shivjayanti by tithi 25 Mar ✓, Datta Jayanti 13 Dec ✓. (Drik's default location for these pages was in the US, which gives one day earlier; ignored.) Gauri Avahan 7 Sep and Visarjan 9 Sep were not independently checked.
+
+**Re-run after the changes:** pyswisseph 500 city-days worst 0.52 min, 0 failures; edge cases 0 failures; 9,415 pages, 0 broken links, 0 meta problems; html-validate 0 errors on the new pages; budget: largest HTML 7.4 KB brotli, app.js 4.2 KB gz.
+
+**Deploy kit test:** `deploy/rebuild.sh` was run here with `SITE_URL=https://test.duckdns.org`: the build used that domain in canonical URLs. It caught a real bug (a failed copy was reported as "published"), now fixed by making each publish step fail loudly. The Caddyfile could not be validated here (downloading the Caddy binary was blocked in this workspace); Caddy reports any syntax error on `systemctl reload caddy`.

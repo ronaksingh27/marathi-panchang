@@ -2,7 +2,7 @@
 import type { Day, City } from '../lib/data';
 import { addDays, day as getDay, inRange } from '../lib/data';
 import type { Lang } from '../lib/names';
-import { tithiFull, NAKSHATRA, YOGA, karanaName, MONTH, RASHI, WEEKDAY, SAMVATSARA_MR, SAMVATSARA_EN, paksha } from '../lib/names';
+import { tithiFull, NAKSHATRA, YOGA, karanaName, MONTH, RASHI, WEEKDAY, SAMVATSARA_MR, SAMVATSARA_EN, paksha, CHOG } from '../lib/names';
 import { time, span, href, UI, longDate, minutes, shortDate } from '../lib/fmt';
 import { festLabel, sortFest, subhashitaFor, vratFor } from '../lib/extras';
 import { next, daysBetween } from '../lib/upcoming';
@@ -49,7 +49,7 @@ const liveData = live ? JSON.stringify({
 
 {(fest.length > 0 || vrat) && <div class="note">
   {fest.length > 0 && <p style="margin:0"><strong>{lang === 'mr' ? 'आज' : 'Today'}:</strong> {fest.map((s, i) => { const f = festLabel(s, lang); return <>{i > 0 && ', '}{f.path ? <a href={href(f.path, lang)}>{f.name}</a> : f.name}</>; })}</p>}
-  {vrat && !fest.some((s) => s.startsWith('ekadashi') || s === 'purnima' || s === 'amavasya' || s === 'sankashti') && <p style="margin:0">{vrat}</p>}
+  {vrat && !fest.some((s) => s.startsWith('ekadashi') || ['purnima', 'amavasya', 'sankashti', 'pradosh', 'vinayaki', 'masik-shivratri'].includes(s)) && <p style="margin:0">{vrat}</p>}
 </div>}
 
 <h2>{lang === 'mr' ? 'आजचे काळ' : 'Periods of the day'}</h2>
@@ -62,6 +62,13 @@ const liveData = live ? JSON.stringify({
   <div><dt>{u.dur} <Tag c={'b'} label={L['b']} /></dt><dd>{d.dm.map((s, i) => <>{i > 0 && <br>}{span(s, lang, ref)}</>)}</dd></div>
 </dl>
 
+<h2 id="choghadiya">{lang === 'mr' ? 'चौघडिया' : 'Choghadiya'}</h2>
+<div class="chog">
+  {[0, 1].map((night) => <div>
+    <h3>{night ? (lang === 'mr' ? 'रात्रीचे' : 'Night') : (lang === 'mr' ? 'दिवसाचे' : 'Day')}</h3>
+    <ul class="list">{(d.cg ?? []).slice(night * 8, night * 8 + 8).map(([n, s, e]) => <li class="cg" data-s={minutes(s)} data-e={minutes(e)}><span class={`chip ${CHOG[n].c}`}>{CHOG[n][lang]}</span> <span>{span([s, e], lang, ref)}</span></li>)}</ul>
+  </div>)}
+</div>
 <Ad slot="day-1" />
 <h2>{lang === 'mr' ? 'संपूर्ण पंचांग' : 'Full panchang'}</h2>
 <dl class="rows">
