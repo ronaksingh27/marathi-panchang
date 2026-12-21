@@ -93,7 +93,36 @@ fun main(args: Array<String>) {
         "{\"tithi\":$idx,\"month\":${m.nameIdx},\"adhik\":${m.adhik},\"cities\":{" + cities.mapNotNull { c ->
             fn.getValue(c.slug).getOrNull(i)?.let { "\"${c.slug}\":${cityFestJson(it.second)}" } }.joinToString(",") + "}}"
     }
-    fj.append(festEntries.joinToString(",\n")).append("],\n\"ekadashi\":[").append(ekaJson)
+    // ---- Gauri, monthly vrats, shraddha, Shravan days, vivah / griha pravesh ----
+    val mf = MuhurtaFinder(tr, fe, year, ref)
+    addFest("gauri-avahan", "festival", cities.associate { it.slug to mf.gauri(it.slug, 16) })
+    addFest("gauri-visarjan", "festival", cities.associate { it.slug to mf.gauri(it.slug, 18) })
+    val LIST_CITIES = listOf("mumbai", "pune", "nagpur")
+    fun vratJson(key: String, tithis: List<Int>, win: Win): String {
+        val per = cities.associate { c -> c.slug to tithis.flatMap { fe.everyTithi(c.slug, it, win) }.sortedBy { it.first.date } }
+        per.forEach { (c, l) -> l.forEach { mark(c, it.first.date, key) } }
+        val refL = per.getValue("mumbai")
+        return refL.indices.joinToString(",") { i ->
+            "{\"tithi\":${refL[i].second.idx},\"month\":${refL[i].second.month.nameIdx},\"cities\":{" +
+                LIST_CITIES.mapNotNull { c -> per.getValue(c).getOrNull(i)?.let { "\"$c\":${cityFestJson(it.first)}" } }.joinToString(",") + "}}"
+        }
+    }
+    val vratsJson = "{\"pradosh\":[${vratJson("pradosh", listOf(12, 27), Win.PRADOSH)}],\"vinayaki\":[${vratJson("vinayaki", listOf(3), Win.MADHYAHNA)}],\"shivratri\":[${vratJson("masik-shivratri", listOf(28), Win.NISHITA)}]}"
+    val shr = LIST_CITIES.associateWith { mf.shraddha(it) }
+    val shrJson = shr.getValue("mumbai").indices.joinToString(",") { i ->
+        "{\"tithi\":${shr.getValue("mumbai")[i].first},\"cities\":{" + LIST_CITIES.joinToString(",") { c -> "\"$c\":${cityFestJson(shr.getValue(c)[i].second)}" } + "}}"
+    }
+    cities.forEach { c -> mf.shraddha(c.slug).forEach { (_, cf) -> mark(c.slug, cf.date, "shraddha") } }
+    val (mon, tue) = mf.shravan("mumbai")
+    cities.forEach { c -> val (m2, t2) = mf.shravan(c.slug); m2.forEach { mark(c.slug, it, "shravan-somvar") }; t2.forEach { mark(c.slug, it, "mangalagaur") } }
+    fun mJson(l: List<MuhurtaFinder.MDay>) = l.joinToString(",") { md ->
+        "{\"date\":\"${md.date}\",\"w\":[" + md.windows.joinToString(",") { "[${q(it.start)},${q(it.end)},${it.nak},${it.tithi}]" } + "]}"
+    }
+    val vivah = mf.find("mumbai", mf.VIVAH); val griha = mf.find("mumbai", mf.GRIHA)
+    System.err.println("vivah days: ${vivah.size}, griha pravesh days: ${griha.size}")
+    fj.append(festEntries.joinToString(",\n")).append("],\n\"vrats\":").append(vratsJson)
+        .append(",\n\"shraddha\":[").append(shrJson).append("],\n\"shravan\":{\"mondays\":[${mon.joinToString(",") { "\"$it\"" }}],\"tuesdays\":[${tue.joinToString(",") { "\"$it\"" }}]}")
+        .append(",\n\"vivah\":[").append(mJson(vivah)).append("],\n\"griha\":[").append(mJson(griha)).append("],\n\"ekadashi\":[").append(ekaJson)
         .append("],\n\"sankashti\":[").append(sankJson).append("],\n\"purnimaAmavasya\":[").append(fnJson).append("],\n")
     fj.append("\"months\":[" + tr.months.filter { it.end.atZone(IST).year >= 2026 && it.start.atZone(IST).year <= 2027 }.joinToString(",") {
         "{\"i\":${it.nameIdx},\"adhik\":${it.adhik},\"shaka\":${it.shaka},\"start\":${q(it.start)},\"end\":${q(it.end)}}" } + "]}")
@@ -123,6 +152,6 @@ fun dayJson(tr: Transitions, d: Day, fest: List<String>): String {
         "\"mo\":{\"i\":${m.nameIdx},\"a\":${m.adhik}},\"sk\":${m.shaka},\"sv\":$sv," +
         "\"rk\":${span(b.rahuKaal.start to b.rahuKaal.end)},\"yg\":${span(b.yamaganda.start to b.yamaganda.end)}," +
         "\"gk\":${span(b.gulika.start to b.gulika.end)},\"ab\":${span(b.abhijit.start to b.abhijit.end)}," +
-        "\"bm\":${span(d.brahma)},\"dm\":[${d.dur.joinToString(",") { span(it) }}]," +
+        "\"cg\":[${b.choghadiya.joinToString(",") { "[\"${it.name}\",${q(it.span.start)},${q(it.span.end)}]" }}],\"bm\":${span(d.brahma)},\"dm\":[${d.dur.joinToString(",") { span(it) }}]," +
         "\"f\":[${fest.distinct().joinToString(",") { "\"$it\"" }}]}"
 }

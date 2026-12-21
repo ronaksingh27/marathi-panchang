@@ -97,6 +97,11 @@ val FESTIVALS = listOf(
     FestDef("tulsi-vivah", 7, 11, Win.SUNRISE),
     FestDef("maha-shivratri", 10, 28, Win.NISHITA),
     FestDef("holi", 11, 14, Win.PRADOSH),
+    FestDef("vat-purnima", 2, 14, Win.SUNRISE),
+    FestDef("hartalika", 5, 2, Win.SUNRISE),
+    FestDef("rangpanchami", 11, 19, Win.SUNRISE),
+    FestDef("datta-jayanti", 8, 14, Win.PRADOSH),
+    FestDef("shivjayanti-tithi", 11, 17, Win.SUNRISE),
 )
 
 /** Ekadashi names by (amanta month, paksha). Krishna-paksha names follow the purnimanta month (amanta + 1). */
@@ -122,6 +127,9 @@ class FestivalEngine(val tr: Transitions, val days: Map<String, List<Day>>, val 
     private val lo = days.values.first().first().rise.plusSeconds(3 * 86400)
     private val hi = days.values.first().last().rise.minusSeconds(3 * 86400)
     private val spans = tr.tithiSpans.filter { it.start.isAfter(lo) && it.end.isBefore(hi) }
+    fun spansAll() = spans
+    fun daysOf(city: String) = days.getValue(city)
+    fun nextDay(ds: List<Day>, d: Day) = next(ds, d)
 
     private fun spansFor(month: Int, tithi: Int) =
         spans.filter { it.idx == tithi && it.month.nameIdx == month && !it.month.adhik }
@@ -190,6 +198,8 @@ class FestivalEngine(val tr: Transitions, val days: Map<String, List<Day>>, val 
                 }
             }
             "tulsi-vivah" -> listOf(Muhurat("pradosh", d.window(Win.PRADOSH)))
+            "datta-jayanti" -> listOf(w(Win.PRADOSH))
+            "vat-purnima", "hartalika" -> listOf(Muhurat("purvahna", intersect(d.window(Win.PURVAHNA), t) ?: d.window(Win.PURVAHNA)))
             else -> listOf(Muhurat("sunrise", null, d.rise))   // udaya-tithi festivals
         }
     }
@@ -259,5 +269,17 @@ class FestivalEngine(val tr: Transitions, val days: Map<String, List<Day>>, val 
             if (!inYear(d.date)) return@mapNotNull null
             Triple(ts.idx, CityFest(d.date, ts.start to ts.end, listOf(Muhurat("moonrise", null, d.moonrise)), note), ts.month)
         }
+    }
+}
+
+// ---------------- Monthly vrats, Shraddha, Shravan days, Gauri ----------------
+
+/** Generic: every occurrence of [tithi] (any month) in the year, by window rule. */
+fun FestivalEngine.everyTithi(city: String, tithi: Int, win: Win): List<Pair<CityFest, Transitions.TithiSpan>> {
+    val ds = days.getValue(city)
+    return spansAll().filter { it.idx == tithi }.mapNotNull { ts ->
+        val (d, note) = pickDay(ds, ts.start to ts.end, win)
+        if (d.date.year != year) null
+        else CityFest(d.date, ts.start to ts.end, listOf(Muhurat(win.name.lowercase(), intersect(d.window(win), ts.start to ts.end))), note) to ts
     }
 }
