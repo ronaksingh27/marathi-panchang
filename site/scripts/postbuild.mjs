@@ -10,6 +10,7 @@ const FONT = (w) => 'file://' + path.resolve('assets/fonts', `NotoSansDevanagari
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'og-'));
 // Headless Chrome shapes Devanagari correctly (resvg does not).
 function render(svg, w, h, out) {
+  if (!CHROME) return;   // e.g. Cloudflare Pages: the committed images in public/ are used
   const html = `<!doctype html><meta charset="utf-8"><style>@font-face{font-family:N;src:url(${FONT('400Regular')});font-weight:400}@font-face{font-family:N;src:url(${FONT('700Bold')});font-weight:700}html,body{margin:0}svg{display:block;font-family:N}</style>${svg.replace(/<svg /, `<svg width="${w}" height="${h}" `)}`;
   const f = path.join(TMP, 'c.html'); fs.writeFileSync(f, html);
   execFileSync(CHROME, ['--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--disable-component-update', '--no-first-run', '--disable-background-networking', '--force-device-scale-factor=1', `--window-size=${w},${h}`, `--screenshot=${out}`, 'file://' + f], { stdio: 'ignore' });
@@ -55,4 +56,5 @@ fs.writeFileSync(path.join(DIST, 'sitemap-index.xml'), `<?xml version="1.0" enco
 fs.writeFileSync(path.join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /offline/\nDisallow: /stats/\n\nSitemap: ${SITE}/sitemap-index.xml\n`);
 fs.writeFileSync(path.resolve('../workers/push/src/events.json'), JSON.stringify(og.events));
 fs.rmSync(path.join(DIST, 'og-data.json'));
-console.log(`postbuild: ${og.fest.length + 1} OG images, icons, ${Object.keys(maps).length} sitemaps`);
+if (CHROME && process.env.SAVE_OG) { fs.cpSync(path.join(DIST, 'og'), 'public/og', { recursive: true }); for (const s of [192, 512]) fs.copyFileSync(path.join(DIST, `icon-${s}.png`), `public/icon-${s}.png`); }
+console.log(`postbuild: ${CHROME ? og.fest.length + 1 : 0} OG images rendered (chrome: ${CHROME ? 'yes' : 'no, using committed'}), icons, ${Object.keys(maps).length} sitemaps`);

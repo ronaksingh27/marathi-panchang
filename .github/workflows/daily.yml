@@ -1,0 +1,14 @@
+name: daily-rollover
+# 00:05 IST: rebuild so every "today" page shows the new day.
+on:
+  schedule: [{ cron: '35 18 * * *' }]
+  workflow_dispatch:
+jobs:
+  deploy-hook:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Cloudflare Pages deploy hook
+        env: { HOOK: '${{ secrets.CF_PAGES_DEPLOY_HOOK }}' }
+        run: |
+          test -n "$HOOK" || { echo "::error::Add the CF_PAGES_DEPLOY_HOOK repository secret"; exit 1; }
+          curl -fsS -X POST "$HOOK"

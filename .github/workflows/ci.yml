@@ -1,0 +1,42 @@
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: marathi-panchang }
+      - uses: actions/checkout@v4          # the shared Kotlin engine + Swiss Ephemeris (AGPL)
+        with: { repository: ronaksingh27/JyotishCalc, path: JyotishCalc }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm, cache-dependency-path: marathi-panchang/site/package-lock.json }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Regenerate data with the engine (must match the committed data)
+        working-directory: marathi-panchang
+        run: |
+          ./generator/build.sh
+          git diff --stat --exit-code data/ || (echo "::error::data/ is stale: run generator/build.sh and commit" && exit 1)
+      - name: Accuracy tests (500 city-days vs pyswisseph) and edge cases
+        working-directory: marathi-panchang
+        run: |
+          pip install -q pyswisseph
+          python tests/verify_pyswisseph.py ../JyotishCalc/app/src/main/assets/ephe 500
+          python tests/edge_cases.py
+          java -Djava.library.path=generator/build -cp generator/build/gen.jar panchang.Edge ../JyotishCalc/app/src/main/assets/ephe
+      - name: Build site
+        working-directory: marathi-panchang/site
+        run: npm ci && npm run build
+      - name: Budgets, links, HTML
+        working-directory: marathi-panchang/site
+        run: |
+          npm run check:budget
+          npm run check:links
+          npx html-validate dist/index.html dist/pune/index.html dist/pune/2027/01/index.html dist/pune/2027/01/14/index.html dist/festivals/*/index.html dist/ekadashi-2027/index.html dist/my-dates/index.html
+      - name: Lighthouse CI (mobile)
+        working-directory: marathi-panchang/site
+        run: npx lhci autorun
