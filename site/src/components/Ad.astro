@@ -1,0 +1,8 @@
+---
+// One AdSense slot with reserved height (no layout shift). Renders nothing while CONFIG.ads is false.
+// The ad script loads only after the page is idle or the user scrolls (see app.js). Max 3 per page; never above the panchang.
+import { CONFIG } from '../config';
+interface Props { slot: string }
+const { slot } = Astro.props;
+---
+{CONFIG.ads && CONFIG.adsenseClient && <div class="ad noprint" aria-label="Advertisement"><ins class="adsbygoogle" style="display:block;min-height:280px" data-ad-client={CONFIG.adsenseClient} data-ad-slot={slot} data-ad-format="auto" data-full-width-responsive="true"></ins></div>}

@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import os from 'node:os';
 const DIST = path.resolve('dist');
 const SITE = (process.env.SITE_URL || 'https://marathi-panchang.pages.dev').replace(/\/$/, '');
-const CHROME = process.env.CHROME_PATH || ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find((p) => fs.existsSync(p));
+const CHROME = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].filter(Boolean).find((p) => fs.existsSync(p));
 const FONT = (w) => 'file://' + path.resolve('assets/fonts', `NotoSansDevanagari_${w}.ttf`);
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'og-'));
 // Headless Chrome shapes Devanagari correctly (resvg does not).

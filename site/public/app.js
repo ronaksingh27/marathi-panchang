@@ -80,11 +80,16 @@
     x.strokeStyle = '#24214F'; x.lineWidth = 3; x.beginPath(); x.moveTo(60, 330); x.lineTo(1020, 330); x.stroke();
     x.fillStyle = '#24214F'; x.font = '700 54px system-ui, "Noto Sans Devanagari", sans-serif';
     wrap(x, title, 80, 420, 920, 66);
-    var rows = [];
-    d.querySelectorAll('.answer > div').forEach(function (r) { var t = r.querySelector('dt'), v = r.querySelector('dd'); if (t && v) rows.push([t.textContent, v.textContent.replace(/\s+/g, ' ').trim()]); });
-    d.querySelectorAll('dl.rows')[0] && d.querySelectorAll('dl.rows')[0].querySelectorAll('div').forEach(function (r, i) { if (i < 2) rows.push([r.querySelector('dt').firstChild.textContent.trim(), r.querySelector('dd').textContent.trim()]); });
-    var y = 560;
-    rows.slice(0, 7).forEach(function (r) { x.font = '400 34px system-ui, "Noto Sans Devanagari", sans-serif'; x.fillStyle = '#4C4870'; x.fillText(r[0], 80, y); x.fillStyle = '#24214F'; x.font = '700 38px system-ui, "Noto Sans Devanagari", sans-serif'; x.fillText(r[1].slice(0, 46), 80, y + 46); y += 100; });
+    var sub = d.querySelector('.sub'); x.font = '400 34px system-ui, "Noto Sans Devanagari", sans-serif'; x.fillStyle = '#9A6A00';
+    if (sub) x.fillText(sub.childNodes[0].textContent.trim(), 80, 480);
+    var txt = function (el) { if (!el) return ''; var c = el.cloneNode(true); c.querySelectorAll('small,span').forEach(function (s) { s.textContent = ' ' + s.textContent; }); return c.textContent.replace(/\s+/g, ' ').trim(); };
+    var rows = [], ans = d.querySelectorAll('.answer > div');
+    ans.forEach(function (r, i) { if (i < 2 || r.querySelector('dt').textContent.indexOf('(') > 0) rows.push([r.querySelector('dt').textContent, txt(r.querySelector('dd'))]); });
+    var sr = ans[3] && ans[4] && ans[3].querySelector('dt') ? [ans[3].querySelector('dt').textContent + ' / ' + ans[4].querySelector('dt').textContent, txt(ans[3].querySelector('dd')) + ' / ' + txt(ans[4].querySelector('dd'))] : null;
+    if (sr && !d.querySelector('[data-img]')) rows.push(sr);
+    var rk = d.querySelector('dl.rows div'); if (rk) rows.push([rk.querySelector('dt').firstChild.textContent.trim(), txt(rk.querySelector('dd'))]);
+    var y = 570;
+    rows.slice(0, 4).forEach(function (r) { x.font = '400 32px system-ui, "Noto Sans Devanagari", sans-serif'; x.fillStyle = '#4C4870'; x.fillText(r[0], 80, y); x.fillStyle = '#24214F'; x.font = '700 40px system-ui, "Noto Sans Devanagari", sans-serif'; x.fillText(r[1].slice(0, 44), 80, y + 50); y += 104; });
     x.fillStyle = '#24214F'; x.fillRect(0, H - 90, W, 90); x.fillStyle = '#FAF5EA'; x.font = '600 34px system-ui, "Noto Sans Devanagari", sans-serif';
     x.fillText(location.host + location.pathname, 80, H - 32);
     return cv;
@@ -115,6 +120,15 @@
     var m = d.querySelector('main'); m && m.appendChild(btn);
   });
 
+  // Ads (only if slots exist): load after idle or first scroll, never during the first view.
+  var ads = d.querySelectorAll('ins.adsbygoogle');
+  if (ads.length) {
+    var go = function () { if (go.done) return; go.done = 1; var s = d.createElement('script'); s.async = true; s.crossOrigin = 'anonymous';
+      s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ads[0].dataset.adClient; d.head.appendChild(s);
+      ads.forEach(function () { (window.adsbygoogle = window.adsbygoogle || []).push({}); }); };
+    addEventListener('scroll', go, { once: true, passive: true });
+    (window.requestIdleCallback || setTimeout)(function () { setTimeout(go, 3000); });
+  }
   if ('serviceWorker' in navigator) addEventListener('load', function () {
     navigator.serviceWorker.register('/sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function (r) {
       var c = get('city'); if (c && r.active) r.active.postMessage({ type: 'city', city: c, lang: L, dayPages: (' ' + (b.dataset.dp || '') + ' ').indexOf(' ' + c + ' ') >= 0 });

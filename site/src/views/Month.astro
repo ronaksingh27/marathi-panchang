@@ -6,6 +6,7 @@ import { tithiName, NAKSHATRA, WEEKDAY, MONTH } from '../lib/names';
 import { href, UI, monthLabel, time, shortDate } from '../lib/fmt';
 import { monthPath, dayPath } from '../lib/paths';
 import { festLabel, sortFest } from '../lib/extras';
+import Ad from '../components/Ad.astro';
 interface Props { city: string; ym: string; lang: Lang }
 const { city: slug, ym, lang } = Astro.props;
 const city = cityBySlug[slug]; const u = UI[lang];
@@ -42,6 +43,7 @@ const link = (iso: string) => city.dayPages ? href(dayPath(slug, iso), lang) : n
   <h2>{lang === 'mr' ? 'या महिन्यातील सण आणि व्रते' : 'Festivals and vrats this month'}</h2>
   <ul class="list">{important.map((x) => <li>{shortDate(x.d.d, lang)}, {WEEKDAY[lang][x.d.w]}: {x.path ? <a href={href(x.path, lang)}>{x.name}</a> : x.name}</li>)}</ul>
 
+  <Ad slot="month-1" />
   <h2>{lang === 'mr' ? 'रोजची तिथी, नक्षत्र आणि सूर्योदय' : 'Daily tithi, nakshatra and sunrise'}</h2>
   <table>
     <thead><tr><th>{u.date}</th><th>{u.tithi}</th><th>{u.nakshatra}</th><th>{u.sunrise} / {u.sunset}</th></tr></thead>

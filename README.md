@@ -1,0 +1,81 @@
+# Marathi Panchang (`marathi-panchang`)
+
+A fast, static Marathi panchang for 50 Maharashtra cities: today's panchang, monthly calendars, festival dates with per-city muhurat, Ekadashi, Sankashti and Purnima/Amavasya lists. Marathi at `/`, English at `/en/`.
+
+All astronomy comes from Swiss Ephemeris through the same pure-Kotlin engine as the Jyotish Calc Android app, so the site and the app agree.
+
+Licence: **AGPL-3.0** (Swiss Ephemeris is AGPL). Keep this repository public.
+
+## Layout
+
+```
+data/                    generated JSON (committed): one file per city per month + festivals-2027.json
+  cities.tsv             the 50 cities (slug, names, lat, lon, rank, day_pages)
+generator/               Kotlin CLI that calls ../JyotishCalc/engine (+ the JNI Swiss Ephemeris)
+  src/Astro.kt           global tithi/nakshatra/yoga/karana/sun-sign transitions, amanta months, per-city days
+  src/Festivals.kt       classical festival rules (udaya, madhyahna, aparahna, pradosh, nishita, bhadra, ekadashi, sankashti)
+  build.sh               builds libswe.so + gen.jar, writes data/
+tests/                   pyswisseph cross-check, edge cases, reference spot-check
+site/                    Astro (static), plain CSS, ~4 KB of JS
+  src/views/             page templates shared by Marathi and English routes
+  src/content/festivals.ts  original festival write-ups (Marathi + English)
+  src/config.ts          switches: ads, UPI, analytics, push worker
+  scripts/               postbuild (OG images, sitemaps), budget and link checks
+workers/push/            Cloudflare Worker: opt-in reminders (Web Push), anonymous counts, private stats
+```
+
+## Setup
+
+Needs JDK 17+, a C compiler, Python 3, Node 22. Clone the engine next to this repo:
+
+```
+git clone https://github.com/ronaksingh27/JyotishCalc ../JyotishCalc
+```
+
+## Regenerate the data
+
+```
+./generator/build.sh                    # ~1 min; writes data/ (commit the result)
+pip install pyswisseph
+python tests/verify_pyswisseph.py       # 500 random city-days, fails on any diff > 1 min
+python tests/edge_cases.py              # kshaya, vriddhi, after-midnight, continuity
+python tests/spotcheck_reference.py     # the VERIFY.md table
+```
+
+CI regenerates the data and fails if `data/` differs from what is committed.
+
+## Build and check the site
+
+```
+cd site
+npm ci
+npm run build            # ~15 s for 9,392 pages (TODAY=YYYY-MM-DD to pin "today")
+npm run check:budget     # HTML ≤ 14 KB brotli, JS ≤ 10 KB gz, page ≤ 100 KB, no raster images
+npm run check:links      # every internal link, hreflang, sitemap URL; title/description/canonical/h1
+npx lhci autorun         # Lighthouse mobile: perf ≥ 98, a11y/SEO ≥ 95, LCP ≤ 1.2 s, CLS ≤ 0.02
+npm run og               # re-render OG images + icons with local Chrome and copy them to public/ (commit them)
+```
+
+## Add a city
+
+1. Add a row to `data/cities.tsv` (slug, English, Marathi, lat, lon, rank, `1` for day pages).
+2. `./generator/build.sh`, run the tests, commit `data/`.
+3. Rebuild the site. Sitemaps and the city picker pick it up automatically.
+
+## Add a festival
+
+1. Add a `FestDef` in `generator/src/Festivals.kt` (amanta month 0 = Chaitra, tithi 0–29, window rule). Add a case in `muhurats()` if it needs a special window.
+2. Regenerate the data.
+3. Add its Marathi and English text (150–300 words, 2–4 FAQs) to `site/src/content/festivals.ts` and a label in `MUHURAT` (`site/src/lib/names.ts`) for any new muhurat key.
+4. `npm run og` to make its share image.
+
+## Deploy (₹0)
+
+1. Push this repo to GitHub as **public**: `gh repo create marathi-panchang --public --source . --push`.
+2. Cloudflare dashboard → Workers & Pages → Create → Pages → Connect to Git → this repo.
+   - Framework preset: None. Build command: `cd site && npm ci && npm run build`. Output directory: `site/dist`.
+   - Environment variables: `NODE_VERSION=22`, `SITE_URL=https://marathi-panchang.pages.dev`.
+3. Pages project → Settings → Builds → Deploy hooks → create one → copy the URL → GitHub repo → Settings → Secrets → Actions → `CF_PAGES_DEPLOY_HOOK`. The `daily-rollover` workflow calls it at 00:05 IST so "today" pages roll over.
+4. Cloudflare → Web Analytics → add the site → put the token in `site/src/config.ts` (`cfAnalyticsToken`).
+5. Optional reminders: see `workers/push/README.md`.
+6. Custom domain later: add it in Pages → Custom domains, set `SITE_URL`, uncomment `site/public/_redirects`.

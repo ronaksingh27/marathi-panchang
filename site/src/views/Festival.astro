@@ -7,6 +7,7 @@ import { href, UI, longDate, time, span } from '../lib/fmt';
 import { FEST } from '../content/festivals';
 import { CONFIG } from '../config';
 import Remind from '../components/Remind.astro';
+import Ad from '../components/Ad.astro';
 import fs from 'node:fs';
 interface Props { slug: string; lang: Lang }
 const { slug, lang } = Astro.props;
@@ -87,6 +88,7 @@ const nextFest = festivals().festivals.filter((f) => FEST[f.slug] && f.cities[RE
   </table>
   </div>
 
+  <Ad slot="fest-1" />
   <h2>{lang === 'mr' ? 'नेहमीचे प्रश्न' : 'Questions'}</h2>
   {t.faq.map(([q, a]) => <><h3>{q}</h3><p>{a}</p></>)}
 

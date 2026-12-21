@@ -158,6 +158,7 @@ class FestivalEngine(val tr: Transitions, val days: Map<String, List<Day>>, val 
     }
 
     private fun next(ds: List<Day>, d: Day) = ds[ds.indexOf(d) + 1]
+    private fun prev(ds: List<Day>, d: Day) = ds[ds.indexOf(d) - 1]
 
     private fun muhurats(slug: String, d: Day, t: Span2, ds: List<Day>): List<Muhurat> {
         fun w(win: Win, key: String = win.name.lowercase()) = Muhurat(key, intersect(d.window(win), t))
@@ -218,9 +219,12 @@ class FestivalEngine(val tr: Transitions, val days: Map<String, List<Day>>, val 
     fun ekadashis(city: String): List<Ekadashi> {
         val ds = days.getValue(city)
         return spans.withIndex().filter { it.value.idx == 10 || it.value.idx == 25 }.mapNotNull { (i, ts) ->
-            val (d, note) = pickDay(ds, ts.start to ts.end, Win.SUNRISE, true)
-            if (!inYear(d.date)) return@mapNotNull null
+            var (d, note) = pickDay(ds, ts.start to ts.end, Win.SUNRISE, true)
             val dw = spans.getOrNull(i + 1) ?: return@mapNotNull null
+            // Dwadashi kshaya: if Dwadashi is over before the next sunrise, parana would fall outside it,
+            // so the fast moves to the previous day (the day Ekadashi begins) and parana is on this day.
+            if (!dw.end.isAfter(next(ds, d).rise) && ts.start.isAfter(prev(ds, d).rise)) { d = prev(ds, d); note = "dwadashi-kshaya" }
+            if (!inYear(d.date)) return@mapNotNull null
             val hariVasaraEnd = dw.start.plusSeconds(Duration.between(dw.start, dw.end).seconds / 4)
             val nd = next(ds, d)
             // Parana: in dwadashi, after hari vasara; the first of pratahkaal / before madhyahna / daytime
