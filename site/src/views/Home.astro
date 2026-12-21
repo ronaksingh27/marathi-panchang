@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import DayView from '../components/DayView.astro';
+import { cities, cityBySlug, day, today, SITE } from '../lib/data';
+import type { Lang } from '../lib/names';
+import { href, UI, longDate } from '../lib/fmt';
+import { next, daysBetween } from '../lib/upcoming';
+import { FEST } from '../content/festivals';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const u = UI[lang];
+const iso = today();
+const city = cityBySlug['pune'];
+const d = day('pune', iso)!;
+const nf = next('pune', iso, 'festival')[0];
+const title = lang === 'mr' ? 'आजचे पंचांग – महाराष्ट्रातील 50 शहरांसाठी मराठी पंचांग 2027' : 'Today\'s Panchang – Marathi panchang 2027 for 50 Maharashtra cities';
+const desc = lang === 'mr' ? 'आजची तिथी, नक्षत्र, राहू काळ, सूर्योदय आणि सण तुमच्या शहरासाठी. मराठी कॅलेंडर 2027, एकादशी, संकष्टी आणि सणांचे मुहूर्त. स्विस एफेमेरिसने अचूक गणना.' : 'Today\'s tithi, nakshatra, Rahu Kaal, sunrise and festivals for your city. Marathi calendar 2027, Ekadashi, Sankashti and festival muhurats, computed with Swiss Ephemeris.';
+const ld = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: lang === 'mr' ? 'पंचांग' : 'Marathi Panchang', url: SITE + href('/', lang), inLanguage: lang === 'mr' ? 'mr-IN' : 'en-IN' }];
+const sorted = [...cities].sort((a, b) => (lang === 'mr' ? a.mr.localeCompare(b.mr, 'mr') : a.en.localeCompare(b.en)));
+---
+<Base lang={lang} title={title} description={desc} path="/" jsonld={ld}>
+  <form class="noprint" id="city" action={href('/pune/', lang)} style="margin-top:1rem;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap" data-city-form>
+    <label for="cityselect">{lang === 'mr' ? 'तुमचे शहर' : 'Your city'}</label>
+    <select id="cityselect" name="c">{sorted.map((c) => <option value={c.slug} selected={c.slug === 'pune'}>{lang === 'mr' ? c.mr : c.en}</option>)}</select>
+    <button class="btn primary" type="submit">{lang === 'mr' ? 'उघडा' : 'Open'}</button>
+  </form>
+  {nf && <p class="note" id="countdown"><a href={href(`/festivals/${nf.slug}-2027/`, lang)}>{FEST[nf.slug][lang].name}</a> {u.inDays(daysBetween(iso, nf.date))} ({longDate(nf.date, lang, false)})</p>}
+  <DayView d={d} city={city} lang={lang} live title={lang === 'mr' ? `आजचे पंचांग – पुणे` : `Today's panchang – Pune`} />
+  <h2>{lang === 'mr' ? 'सर्व शहरे' : 'All cities'}</h2>
+  <ul class="list" style="columns:2;column-gap:1rem">{sorted.map((c) => <li style="break-inside:avoid"><a href={href(`/${c.slug}/`, lang)}>{lang === 'mr' ? c.mr : c.en}</a></li>)}</ul>
+</Base>

@@ -1,0 +1,92 @@
+---
+import '../styles/site.css';
+import type { Lang } from '../lib/names';
+import { SITE, REPO, cities } from '../lib/data';
+import { href, UI } from '../lib/fmt';
+import { CONFIG } from '../config';
+interface Crumb { name: string; path: string }
+interface Props {
+  lang: Lang; title: string; description: string; path: string;
+  crumbs?: Crumb[]; jsonld?: object[]; og?: string; hasAlt?: boolean; noindex?: boolean;
+}
+const { lang, title, description, path, crumbs = [], jsonld = [], og, hasAlt = true, noindex = false } = Astro.props;
+const u = UI[lang];
+const canon = SITE + href(path, lang);
+const other: Lang = lang === 'mr' ? 'en' : 'mr';
+const ogImg = SITE + (og || '/og/default.png');
+const bc = crumbs.length ? [{
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: [{ name: lang === 'mr' ? 'मुख्यपान' : 'Home', path: '/' }, ...crumbs].map((c, i) => ({
+    '@type': 'ListItem', position: i + 1, name: c.name, item: SITE + href(c.path, lang),
+  })),
+}] : [];
+const ld = [...bc, ...jsonld];
+const spec = { prerender: [{ source: 'document', where: { selector_matches: 'a[rel~="next"],a[rel~="prev"],a.pre' }, eagerness: 'moderate' }] };
+---
+<!doctype html>
+<html lang={lang === 'mr' ? 'mr-IN' : 'en-IN'}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title}</title>
+<meta name="description" content={description}>
+<link rel="canonical" href={canon}>
+{hasAlt && <>
+<link rel="alternate" hreflang="mr-IN" href={SITE + href(path, 'mr')}>
+<link rel="alternate" hreflang="en-IN" href={SITE + href(path, 'en')}>
+<link rel="alternate" hreflang="x-default" href={SITE + href(path, 'mr')}>
+</>}
+{noindex && <meta name="robots" content="noindex">}
+<meta name="theme-color" content="#FAF5EA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151935" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:title" content={title}>
+<meta property="og:description" content={description}>
+<meta property="og:url" content={canon}>
+<meta property="og:image" content={ogImg}>
+<meta property="og:locale" content={lang === 'mr' ? 'mr_IN' : 'en_IN'}>
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
+{ld.length > 0 && <script type="application/ld+json" set:html={JSON.stringify(ld.length === 1 ? ld[0] : ld)} />}
+<script type="speculationrules" set:html={JSON.stringify(spec)} />
+</head>
+<body data-lang={lang} data-ew={CONFIG.eventsWorker || undefined} data-dp={cities.filter((c) => c.dayPages).map((c) => c.slug).join(' ')}>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href={href('/', lang)} aria-label={CONFIG.name[lang]}>
+    <svg viewBox="0 0 34 22" aria-hidden="true"><path d="M2 19 Q17 -5 32 19" fill="none" stroke="var(--sun)" stroke-width="3" stroke-linecap="round"/><circle cx="17" cy="8" r="3.2" fill="var(--sun)"/><path d="M1 19h32" stroke="currentColor" stroke-width="1.5"/></svg>
+    <span>{CONFIG.name[lang]}</span>
+  </a>
+  <nav class="bar" aria-label={lang === 'mr' ? 'मुख्य' : 'Main'}>
+    <a class="btn" href={href('/', lang) + '#city'}>{u.changeCity}</a>
+    <a class="btn" href={href('/my-dates/', lang)}>{u.myDates}</a>
+    {hasAlt && <a class="btn" href={href(path, other)} hreflang={other} lang={other} data-lang-switch={other}>{u.language}</a>}
+  </nav>
+</header>
+<main>
+<slot />
+</main>
+<footer>
+  <svg class="motif" viewBox="0 0 600 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5 Q7.5 0 15 5 T30 5 T45 5 T60 5 T75 5 T90 5 T105 5 T120 5 T135 5 T150 5 T165 5 T180 5 T195 5 T210 5 T225 5 T240 5 T255 5 T270 5 T285 5 T300 5 T315 5 T330 5 T345 5 T360 5 T375 5 T390 5 T405 5 T420 5 T435 5 T450 5 T465 5 T480 5 T495 5 T510 5 T525 5 T540 5 T555 5 T570 5 T585 5 T600 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+  <p>{u.method} – <a href={href('/methodology/', lang)}>{u.methodLink}</a>. {lang === 'mr' ? 'सर्व वेळा भारतीय प्रमाणवेळेनुसार (IST).' : 'All times are IST.'}</p>
+  <nav aria-label={lang === 'mr' ? 'अधिक' : 'More'}>
+    <a href={href('/festivals/2027/', lang)}>{u.festivals}</a>
+    <a href={href('/ekadashi-2027/', lang)}>{u.ekadashi}</a>
+    <a href={href('/sankashti-2027/', lang)}>{u.sankashti}</a>
+    <a href={href('/purnima-amavasya-2027/', lang)}>{u.purnimaAmavasya}</a>
+    <a href={href('/about/', lang)}>{lang === 'mr' ? 'आमच्याविषयी' : 'About'}</a>
+    <a href={href('/privacy/', lang)}>{lang === 'mr' ? 'गोपनीयता' : 'Privacy'}</a>
+    <a href={href('/disclaimer/', lang)}>{lang === 'mr' ? 'अस्वीकरण' : 'Disclaimer'}</a>
+    <a href={href('/contact/', lang)}>{lang === 'mr' ? 'संपर्क' : 'Contact'}</a>
+  </nav>
+  <p>{lang === 'mr' ? 'तुमची कुंडली, तुमच्या फोनवर, खाजगी:' : 'Your kundli, on your phone, private:'} <a href={CONFIG.appUrl}>Jyotish Calc</a>.
+  {CONFIG.upi && <> <a href={CONFIG.upi}>{lang === 'mr' ? 'या संकेतस्थळाला मदत करा' : 'Support this site'}</a>.</>}</p>
+  <p>{lang === 'mr' ? 'मुक्त स्रोत, AGPL-3.0 परवाना.' : 'Open source under AGPL-3.0.'} <a href={REPO}>{lang === 'mr' ? 'स्रोत कोड' : 'Source code'}</a>. Swiss Ephemeris © Astrodienst AG (AGPL).</p>
+</footer>
+</div>
+<script is:inline src="/app.js" defer></script>
+{CONFIG.cfAnalyticsToken && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: CONFIG.cfAnalyticsToken })}></script>}
+</body>
+</html>

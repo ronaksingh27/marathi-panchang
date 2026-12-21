@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import type { Lang } from '../lib/names';
+import { MONTH, TITHI } from '../lib/names';
+import { CONFIG } from '../config';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const mr = lang === 'mr';
+const title = mr ? 'माझे दिवस – तिथीनुसार वाढदिवस आणि स्मृतिदिन' : 'My dates – birthdays and anniversaries by tithi';
+const desc = mr ? 'घरातील वाढदिवस, लग्नाचा वाढदिवस किंवा श्राद्धाची तिथी जतन करा आणि 2027 मधील तारीख पहा. माहिती फक्त तुमच्या फोनमध्ये राहते.' : 'Save family birthdays, anniversaries or shraddha tithis and see their 2027 dates. Your data stays on your device.';
+const tithiOpts = [...TITHI[lang].slice(0, 15)];
+const strings = mr
+  ? { none: 'अजून कोणताही दिवस जतन केलेला नाही. वर नाव आणि तिथी भरून "जतन करा" दाबा.', del: 'काढा', in2027: '2027 मध्ये', saved: 'जतन केले', imported: 'आयात केले', bad: 'ही फाइल वाचता आली नाही. "माझे दिवस" मधून निर्यात केलेली .json फाइल निवडा.', remind: 'आदल्या संध्याकाळी आठवण करून द्या', reminded: 'आठवण चालू', noPush: 'या ब्राउझरमध्ये आठवण सुविधा नाही. iPhone वर आधी संकेतस्थळ होम स्क्रीनवर जोडा.' }
+  : { none: 'No dates saved yet. Enter a name and tithi above and press "Save".', del: 'Remove', in2027: 'In 2027', saved: 'Saved', imported: 'Imported', bad: 'That file could not be read. Choose a .json file exported from My dates.', remind: 'Remind me the evening before', reminded: 'Reminder on', noPush: 'This browser cannot show reminders. On iPhone, add the site to your Home Screen first.' };
+---
+<Base lang={lang} title={title} description={desc} path="/my-dates/" crumbs={[{ name: mr ? 'माझे दिवस' : 'My dates', path: '/my-dates/' }]}>
+<h1>{mr ? 'माझे दिवस' : 'My dates'}</h1>
+<p>{mr ? 'अनेक घरांत वाढदिवस आणि स्मृतिदिन इंग्रजी तारखेऐवजी तिथीनुसार साजरे होतात. इथे मास, पक्ष आणि तिथी जतन करा; 2027 मधील नेमकी तारीख आम्ही काढून देतो.' : 'Many families keep birthdays and remembrance days by tithi rather than by the English date. Save the month, paksha and tithi here and we work out the exact 2027 date.'}</p>
+<p class="muted">{mr ? 'ही माहिती फक्त तुमच्या फोनमध्ये राहते. फोन बदलण्यापूर्वी "निर्यात करा" वापरा.' : 'This stays only on your device. Use "Export" before changing phones.'}</p>
+<form id="md-form" style="display:grid;gap:.6rem;max-width:24rem">
+  <label>{mr ? 'नाव / प्रसंग' : 'Name or occasion'}<br><input name="name" required maxlength="60" style="font:inherit;min-height:44px;width:100%;padding:0 .6rem;border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink)"></label>
+  <label>{mr ? 'मास' : 'Month'}<br><select name="month">{MONTH[lang].map((m, i) => <option value={i}>{m}</option>)}</select></label>
+  <label>{mr ? 'पक्ष' : 'Paksha'}<br><select name="paksha"><option value="0">{mr ? 'शुद्ध (शुक्ल)' : 'Shukla'}</option><option value="1">{mr ? 'वद्य (कृष्ण)' : 'Krishna'}</option></select></label>
+  <label>{mr ? 'तिथी' : 'Tithi'}<br><select name="tithi">{tithiOpts.map((t, i) => <option value={i}>{i === 14 ? (mr ? 'पौर्णिमा / अमावास्या' : 'Purnima / Amavasya') : t}</option>)}</select></label>
+  <button class="btn primary" type="submit">{mr ? 'जतन करा' : 'Save'}</button>
+</form>
+<h2>{mr ? 'जतन केलेले दिवस' : 'Saved dates'}</h2>
+<ul class="list" id="md-list" aria-live="polite"><li class="muted">{strings.none}</li></ul>
+<p style="display:flex;gap:.5rem;flex-wrap:wrap"><button class="btn" type="button" id="md-export">{mr ? 'निर्यात करा' : 'Export'}</button>
+<label class="btn" style="cursor:pointer">{mr ? 'आयात करा' : 'Import'}<input type="file" id="md-import" accept="application/json,.json" class="vh"></label></p>
+<p class="muted" style="font-size:.85rem">{mr ? 'तारीख मुंबईच्या सूर्योदयाच्या तिथीवरून काढली आहे. तिथी कोणत्याही सूर्योदयाला नसल्यास (क्षय), ती ज्या दिवशी येते तो दिवस दाखवला आहे.' : 'Dates use the tithi at Mumbai sunrise. If the tithi holds at no sunrise (kshaya), the day on which it falls is shown.'}</p>
+<script type="application/json" id="md-strings" set:html={JSON.stringify({ ...strings, lang, months: MONTH[lang], push: CONFIG.pushWorker, vapid: CONFIG.vapidPublicKey })} />
+<script is:inline src="/my-dates.js" defer></script>
+</Base>

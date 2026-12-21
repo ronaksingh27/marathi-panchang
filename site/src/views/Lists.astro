@@ -1,0 +1,54 @@
+---
+import Base from '../layouts/Base.astro';
+import { festivals, cityBySlug, REF_CITY } from '../lib/data';
+import type { Lang } from '../lib/names';
+import { EKADASHI, MONTH, MUHURAT } from '../lib/names';
+import { href, UI, longDate, time, span } from '../lib/fmt';
+import { FEST } from '../content/festivals';
+interface Props { kind: 'festivals' | 'ekadashi' | 'sankashti' | 'purnima'; lang: Lang }
+const { kind, lang } = Astro.props;
+const u = UI[lang]; const f = festivals();
+const C = ['mumbai', 'pune', 'nagpur'];
+const cn = (s: string) => (lang === 'mr' ? cityBySlug[s].mr : cityBySlug[s].en);
+const meta = {
+  festivals: { path: '/festivals/2027/', mr: ['2027 चे सण आणि उत्सव – महाराष्ट्र', 'महाराष्ट्रातील 2027 चे सर्व प्रमुख सण तारखांसह: मकर संक्रांत, गुढीपाडवा, गणेश चतुर्थी, दिवाळी. प्रत्येक सणाचे मुहूर्त 50 शहरांसाठी.'], en: ['Festivals of 2027 – Maharashtra', 'Every major Maharashtra festival of 2027 with dates: Makar Sankranti, Gudi Padwa, Ganesh Chaturthi, Diwali. Muhurat times for 50 cities.'] },
+  ekadashi: { path: '/ekadashi-2027/', mr: ['एकादशी 2027 – सर्व एकादशींच्या तारखा आणि पारणे वेळ', '2027 मधील सर्व एकादशींची यादी: नावे, तारखा आणि मुंबई, पुणे, नागपूरसाठी पारण्याची वेळ. आषाढी व कार्तिकी एकादशीसह.'], en: ['Ekadashi 2027 – all dates and parana times', 'Every Ekadashi of 2027 with its name, date and parana time for Mumbai, Pune and Nagpur, including Ashadhi and Kartiki Ekadashi.'] },
+  sankashti: { path: '/sankashti-2027/', mr: ['संकष्टी चतुर्थी 2027 – तारखा आणि चंद्रोदय वेळ', '2027 मधील सर्व संकष्टी चतुर्थी: तारीख, अंगारकी, आणि मुंबई, पुणे, नागपूरची चंद्रोदय वेळ. उपवास चंद्रोदयानंतर सोडतात.'], en: ['Sankashti Chaturthi 2027 – dates and moonrise times', 'Every Sankashti Chaturthi of 2027 with date, Angaraki days, and moonrise in Mumbai, Pune and Nagpur. The fast ends after moonrise.'] },
+  purnima: { path: '/purnima-amavasya-2027/', mr: ['पौर्णिमा आणि अमावास्या 2027 – तारखा व वेळा', '2027 मधील सर्व पौर्णिमा आणि अमावास्या: मराठी मास, तारीख, तिथी प्रारंभ आणि समाप्तीची वेळ.'], en: ['Purnima and Amavasya 2027 – dates and times', 'Every Purnima and Amavasya of 2027: Marathi month, date, and when each tithi begins and ends.'] },
+}[kind];
+const [title, desc] = meta[lang];
+const intro = {
+  festivals: [lang === 'mr' ? 'प्रत्येक सणाची तारीख त्याच्या शास्त्रीय नियमाने (उदय तिथी, मध्याह्न, प्रदोष, निशीथ) मोजली आहे. तारीख मुंबईची आहे; या वर्षी सर्व 50 शहरांत ती सारखीच आहे.' : 'Each date is computed from the festival\'s classical rule (udaya tithi, madhyahna, pradosh, nishita). Dates are for Mumbai; this year they are the same in all 50 cities.'],
+  ekadashi: [lang === 'mr' ? 'एकादशीचा उपवास त्या दिवशी, ज्या दिवशी सूर्योदयाला एकादशी असते. एकादशी दोन सूर्योदयांना असल्यास पहिला दिवस (स्मार्त) दाखवला आहे. पारणे दुसऱ्या दिवशी, हरिवासर संपल्यानंतर आणि द्वादशी असताना करतात.' : 'The Ekadashi fast is kept on the day Ekadashi holds at sunrise. When it holds at two sunrises, the first day (smarta) is shown. Parana is the next day, after hari vasara and while Dwadashi lasts.'],
+  sankashti: [lang === 'mr' ? 'संकष्टी चतुर्थी म्हणजे कृष्ण पक्षातील चतुर्थी, ज्या दिवशी चंद्रोदयाला चतुर्थी असते. दिवसभर उपवास करून चंद्रदर्शनानंतर गणपतीची पूजा करून उपवास सोडतात. मंगळवारी आलेली संकष्टी अंगारकी म्हणून विशेष मानली जाते. चंद्रोदय शहरानुसार बदलतो.' : 'Sankashti is the Krishna-paksha Chaturthi that holds at moonrise. People fast through the day and break the fast after seeing the Moon and worshipping Ganesha. A Sankashti on Tuesday is Angaraki and especially valued. Moonrise differs by city.'],
+  purnima: [lang === 'mr' ? 'मराठी (अमांत) पद्धतीत महिना अमावास्येनंतर सुरू होतो आणि अमावास्येला संपतो. खाली प्रत्येक पौर्णिमा आणि अमावास्येची तारीख (सूर्योदयाची तिथी) आणि तिथीच्या वेळा दिल्या आहेत.' : 'In the Marathi (amanta) system a month starts after Amavasya and ends on Amavasya. Below is each Purnima and Amavasya with its date (tithi at sunrise) and tithi times.'],
+}[kind];
+const crumb = [{ name: title.split(' – ')[0], path: meta.path }];
+const ekaName = (n: string) => `${EKADASHI[n]?.[lang] ?? n} ${lang === 'mr' ? 'एकादशी' : 'Ekadashi'}`;
+---
+<Base lang={lang} title={title} description={desc} path={meta.path} crumbs={crumb}>
+  <h1>{title.split(' – ')[0]}</h1>
+  {intro.map((p) => <p>{p}</p>)}
+  <div style="overflow-x:auto">
+  {kind === 'festivals' && <table><thead><tr><th>{u.date}</th><th>{lang === 'mr' ? 'सण' : 'Festival'}</th></tr></thead><tbody>
+    {f.festivals.filter((x) => FEST[x.slug]).sort((a, b) => a.cities[REF_CITY].date.localeCompare(b.cities[REF_CITY].date)).map((x) =>
+      <tr><td>{longDate(x.cities[REF_CITY].date, lang)}</td><td><a href={href(`/festivals/${x.slug}-2027/`, lang)}>{FEST[x.slug][lang].name}</a><br><small class="muted">{FEST[x.slug][lang].short}</small></td></tr>)}
+  </tbody></table>}
+  {kind === 'ekadashi' && <table><thead><tr><th>{u.date}</th><th>{u.ekadashi}</th>{C.map((c) => <th>{MUHURAT.parana[lang].split(' ')[0]} – {cn(c)}</th>)}</tr></thead><tbody>
+    {f.ekadashi.map((e) => { const r = e.cities[REF_CITY]; const fs2 = e.name === 'devshayani' ? 'ashadhi-ekadashi' : e.name === 'prabodhini' ? 'kartiki-ekadashi' : null; return <tr><td>{longDate(r.date, lang)}</td><td>{fs2 ? <a href={href(`/festivals/${fs2}-2027/`, lang)}>{ekaName(e.name)}</a> : ekaName(e.name)}<br><small class="muted">{MONTH[lang][e.month]} {e.krishna ? (lang === 'mr' ? 'वद्य' : 'Krishna') : (lang === 'mr' ? 'शुद्ध' : 'Shukla')}{r.note === 'vriddhi' ? (lang === 'mr' ? '; एकादशी दोन दिवस' : '; Ekadashi on two days') : ''}</small></td>{C.map((c) => <td>{span(e.cities[c].m[0].s, lang, e.cities[c].date)}</td>)}</tr>; })}
+  </tbody></table>}
+  {kind === 'sankashti' && <table><thead><tr><th>{u.date}</th>{C.map((c) => <th>{u.moonrise} – {cn(c)}</th>)}</tr></thead><tbody>
+    {f.sankashti.map((s) => { const r = s.cities[REF_CITY]; return <tr><td>{longDate(r.date, lang)}{r.angaraki && <><br><strong class="b">{u.angaraki}</strong></>}<br><small class="muted">{MONTH[lang][s.month]} {lang === 'mr' ? '(पौर्णिमांत)' : '(purnimanta)'}</small></td>{C.map((c) => <td>{time(s.cities[c].m[0].at, lang)}{s.cities[c].date !== r.date && <><br><small>{longDate(s.cities[c].date, lang, false)}</small></>}</td>)}</tr>; })}
+  </tbody></table>}
+  {kind === 'purnima' && <table><thead><tr><th>{u.date}</th><th>{u.tithi}</th><th>{u.begins} – {u.ends}</th></tr></thead><tbody>
+    {f.purnimaAmavasya.map((p) => { const r = p.cities[REF_CITY]; return <tr><td>{longDate(r.date, lang)}</td><td>{(p.adhik ? (lang === 'mr' ? 'अधिक ' : 'Adhik ') : '') + MONTH[lang][p.month]} {p.tithi === 14 ? (lang === 'mr' ? 'पौर्णिमा' : 'Purnima') : (lang === 'mr' ? 'अमावास्या' : 'Amavasya')}</td><td>{span(r.tithi, lang, r.date)}</td></tr>; })}
+  </tbody></table>}
+  </div>
+  <p class="muted" style="margin-top:1rem">{lang === 'mr' ? 'तुमच्या शहराच्या नेमक्या वेळा शहराच्या पानावर आहेत.' : 'Exact times for your city are on its city page.'} <a href={href('/#city', lang)}>{u.changeCity}</a></p>
+  <ul class="list">
+    {kind !== 'festivals' && <li><a href={href('/festivals/2027/', lang)}>{u.festivals} 2027</a></li>}
+    {kind !== 'ekadashi' && <li><a href={href('/ekadashi-2027/', lang)}>{u.ekadashi} 2027</a></li>}
+    {kind !== 'sankashti' && <li><a href={href('/sankashti-2027/', lang)}>{u.sankashti} 2027</a></li>}
+    {kind !== 'purnima' && <li><a href={href('/purnima-amavasya-2027/', lang)}>{u.purnimaAmavasya} 2027</a></li>}
+  </ul>
+</Base>

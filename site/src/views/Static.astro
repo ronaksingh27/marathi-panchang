@@ -1,0 +1,99 @@
+---
+import Base from '../layouts/Base.astro';
+import type { Lang } from '../lib/names';
+import { href } from '../lib/fmt';
+import { REPO } from '../lib/data';
+import { CONFIG } from '../config';
+interface Props { page: 'about' | 'methodology' | 'privacy' | 'contact' | 'disclaimer'; lang: Lang }
+const { page, lang } = Astro.props;
+const mr = lang === 'mr';
+const P = {
+  about: {
+    t: mr ? 'आमच्याविषयी' : 'About',
+    d: mr ? 'महाराष्ट्रातील 50 शहरांसाठी मोफत मराठी पंचांग; स्विस एफेमेरिसने गणना केलेले.' : 'A free Marathi panchang for 50 Maharashtra cities, computed with Swiss Ephemeris.',
+  },
+  methodology: {
+    t: mr ? 'गणना पद्धत' : 'Methodology',
+    d: mr ? 'हे पंचांग कसे मोजले जाते: स्विस एफेमेरिस, लाहिरी अयनांश, सूर्योदयाची व्याख्या, सणांचे नियम आणि अचूकता चाचण्या.' : 'How this panchang is calculated: Swiss Ephemeris, Lahiri ayanamsa, the sunrise convention, festival rules and accuracy tests.',
+  },
+  privacy: { t: mr ? 'गोपनीयता' : 'Privacy', d: mr ? 'आम्ही कुकी वापरत नाही आणि वैयक्तिक माहिती गोळा करत नाही.' : 'No cookies and no personal data.' },
+  contact: { t: mr ? 'संपर्क' : 'Contact', d: mr ? 'चूक आढळल्यास किंवा सूचना असल्यास आम्हाला कळवा.' : 'Report an error or send a suggestion.' },
+  disclaimer: { t: mr ? 'अस्वीकरण' : 'Disclaimer', d: mr ? 'हे पंचांग म्हणजे कॅलेंडर आहे, भविष्य नव्हे.' : 'This is a calendar, not fortune-telling.' },
+}[page];
+---
+<Base lang={lang} title={`${P.t} | ${CONFIG.name[lang]}`} description={P.d} path={`/${page}/`} crumbs={[{ name: P.t, path: `/${page}/` }]}>
+<h1>{P.t}</h1>
+{page === 'about' && (mr ? <>
+  <p>हे संकेतस्थळ महाराष्ट्रातील 50 शहरांसाठी रोजचे पंचांग, मराठी कॅलेंडर आणि सणांचे मुहूर्त देते. प्रत्येक वेळ आणि प्रत्येक तारीख आम्ही स्वतः खगोलशास्त्रीय गणनेने काढली आहे; कोणत्याही दुसऱ्या पंचांगातून कॉपी केलेली नाही.</p>
+  <p>सूर्योदय तुमच्या शहराच्या अक्षांश-रेखांशावरून मोजला जातो, त्यामुळे राहू काळ, मुहूर्त आणि सणाच्या वेळा मुंबई आणि नागपूर यांत वेगळ्या असतात. हे संकेतस्थळ जलद, मोठ्या अक्षरांत आणि जुन्या फोनवरही सहज वापरता यावे म्हणून बनवले आहे.</p>
+  <p>गणनेचे इंजिन Jyotish Calc या मुक्त स्रोत अँड्रॉइड ॲपसोबत सामायिक आहे. संपूर्ण स्रोत कोड <a href={REPO}>GitHub वर</a> AGPL-3.0 परवान्याखाली उपलब्ध आहे.</p>
+</> : <>
+  <p>This site gives the daily panchang, the Marathi calendar and festival muhurats for 50 cities in Maharashtra. Every time and date is computed by us from astronomy; nothing is copied from another panchang.</p>
+  <p>Sunrise is calculated for each city's latitude and longitude, so Rahu Kaal, muhurats and festival times differ between Mumbai and Nagpur. The site is built to be fast, readable in large type and easy on older phones.</p>
+  <p>The calculation engine is shared with Jyotish Calc, an open-source Android app. All source code is <a href={REPO}>on GitHub</a> under AGPL-3.0.</p>
+</>)}
+{page === 'methodology' && (mr ? <>
+  <h2>खगोलशास्त्रीय आधार</h2>
+  <p>ग्रहस्थिती स्विस एफेमेरिस 2.10.04 (Astrodienst AG) आणि त्याच्या .se1 फाइल्समधून घेतली जाते. नक्षत्र, राशी आणि संक्रांतीसाठी सायन नव्हे तर निरयन (लाहिरी / चित्रापक्ष अयनांश) पद्धत वापरली जाते. तिथी, योग आणि करणाचे बदलाचे क्षण सेकंदाच्या अचूकतेने शोधले जातात आणि मिनिटापर्यंत पूर्णांकित करून दाखवले जातात.</p>
+  <h2>सूर्योदय</h2>
+  <p>सूर्योदय म्हणजे सूर्यबिंबाची वरची कड क्षितिजावर दिसण्याचा क्षण, वातावरणीय अपवर्तन (refraction) धरून, समुद्रसपाटीवर. पारंपरिक पंचांगे हीच व्याख्या वापरतात. पंचांगाचा दिवस सूर्योदय ते पुढील सूर्योदय असतो; म्हणून तिथी, नक्षत्र आणि वार सूर्योदयाच्या वेळचे दिले आहेत.</p>
+  <h2>दिवसाचे काळ</h2>
+  <p>राहू काळ, यमगंड आणि गुलिक काळ हे दिनमानाच्या आठ भागांपैकी वारानुसार ठरलेले भाग आहेत. अभिजित मुहूर्त हा दिनमानाच्या पंधरा मुहूर्तांपैकी आठवा, आणि ब्राह्म मुहूर्त सूर्योदयापूर्वीचे रात्रीचे दोन मुहूर्त. दुर्मुहूर्त वारानुसार ठरलेले मुहूर्त आहेत.</p>
+  <h2>मास आणि वर्ष</h2>
+  <p>महाराष्ट्रात अमांत मास पद्धत आहे: महिना अमावास्येनंतर सुरू होऊन अमावास्येला संपतो. महिन्याचे नाव त्या महिन्यात सूर्य ज्या राशीत प्रवेश करतो त्यावरून ठरते (मेष संक्रांत असलेला महिना चैत्र). ज्या महिन्यात संक्रांत नाही तो अधिक मास. वर्ष शालिवाहन शक असून ते गुढीपाडव्याला बदलते.</p>
+  <h2>सणांचे नियम</h2>
+  <p>प्रत्येक सणाची तारीख त्याच्या तिथीच्या "व्याप्ती" नियमाने काढली आहे: उदय तिथी (गुढीपाडवा, हनुमान जयंती), मध्याह्न (रामनवमी, गणेश चतुर्थी), अपराह्ण (दसरा, भाऊबीज), प्रदोष (लक्ष्मीपूजन, होलिका दहन), निशीथ (महाशिवरात्री, जन्माष्टमी, कोजागिरी). दोन्ही दिवशी व्याप्ती असल्यास पहिला दिवस, आणि कोणत्याही दिवशी नसल्यास तिथी ज्या दिवशी येते तो दिवस घेतला जातो. राखी आणि होलिका दहनात भद्रा टाळली जाते. एकादशीसाठी स्मार्त नियम आणि संकष्टीसाठी चंद्रोदयाची तिथी वापरली आहे. होलिका दहनाच्या वेळी भद्रा मध्यरात्रीनंतरपर्यंत असल्यास आम्ही प्रदोष काळ देतो आणि भद्रा समाप्तीची वेळही दाखवतो; भद्रा पुच्छ आम्ही देत नाही.</p>
+  <h2>अचूकता चाचण्या</h2>
+  <p>प्रत्येक बिल्डमध्ये 500 यादृच्छिक शहर-दिवसांचे सूर्योदय, सूर्यास्त, तिथी आणि नक्षत्र स्वतंत्रपणे pyswisseph ने पुन्हा मोजले जातात. एकही फरक एका मिनिटापेक्षा जास्त नसल्यासच बिल्ड पुढे जाते (सध्या कमाल फरक 0.52 मिनिट, पूर्णांकनामुळे). सणांच्या तारखा एका सार्वजनिक संदर्भ पंचांगाशी तपासल्या आहेत; फरक आणि त्यांची कारणे स्रोत कोडमधील VERIFY.md मध्ये आहेत.</p>
+  <h2>बदलांची नोंद</h2>
+  <ul><li>डिसेंबर 2026: पहिली आवृत्ती. जन्माष्टमीसाठी अष्टमी-रोहिणी नियम आणि मकर संक्रांतीचा पुण्यकाळ संदर्भ पंचांगाशी तपासून दुरुस्त केला.</li></ul>
+  <p>चूक आढळल्यास <a href={href('/contact/', lang)}>कळवा</a>; दुरुस्ती या यादीत नोंदवली जाईल.</p>
+  <p>तुमची कुंडली, तुमच्या फोनवर, खाजगी: <a href={CONFIG.appUrl}>Jyotish Calc</a> हे याच इंजिनवर चालणारे ॲप.</p>
+</> : <>
+  <h2>Astronomy</h2>
+  <p>Positions come from Swiss Ephemeris 2.10.04 (Astrodienst AG) with its .se1 files. Nakshatra, rashi and sankranti use the sidereal zodiac with the Lahiri (Chitrapaksha) ayanamsa. The moments when tithi, nakshatra, yoga and karana change are found to within a second and shown rounded to the minute.</p>
+  <h2>Sunrise</h2>
+  <p>Sunrise is when the upper limb of the Sun appears on the horizon, including atmospheric refraction, at sea level. Traditional panchangs use this definition. A panchang day runs from sunrise to the next sunrise, so tithi, nakshatra and weekday are given as at sunrise.</p>
+  <h2>Periods of the day</h2>
+  <p>Rahu Kaal, Yamaganda and Gulika are fixed eighths of the daytime by weekday. Abhijit is the eighth of the fifteen daytime muhurtas, and Brahma muhurat the two night muhurtas before sunrise. Dur muhurat are fixed muhurtas by weekday.</p>
+  <h2>Months and years</h2>
+  <p>Maharashtra uses the amanta system: a month begins after Amavasya and ends on Amavasya. It is named by the sign the Sun enters during it (the month with Mesha sankranti is Chaitra); a month with no sankranti is adhik. The year is the Shalivahana Shaka, which changes at Gudi Padwa.</p>
+  <h2>Festival rules</h2>
+  <p>Each festival date comes from the coverage (vyapti) rule for its tithi: udaya tithi (Gudi Padwa, Hanuman Jayanti), madhyahna (Ram Navami, Ganesh Chaturthi), aparahna (Dussehra, Bhaubeej), pradosh (Lakshmi Pujan, Holika Dahan), nishita (Maha Shivratri, Janmashtami, Kojagiri). If both days are covered the first is taken; if neither, the day on which the tithi falls. Bhadra is avoided for rakhi and Holika Dahan. Ekadashi follows the smarta rule and Sankashti the tithi at moonrise. When bhadra lasts past midnight on Holi we give the pradosh window and the time bhadra ends; we do not compute bhadra puchha.</p>
+  <h2>Accuracy tests</h2>
+  <p>Every build recomputes sunrise, sunset, tithi and nakshatra for 500 random city-days independently with pyswisseph. The build continues only if no difference exceeds one minute (the current worst is 0.52 minutes, from rounding). Festival dates were compared with a public reference panchang; differences and their reasons are listed in VERIFY.md in the source.</p>
+  <h2>Changelog</h2>
+  <ul><li>December 2026: first release. The Ashtami–Rohini rule for Janmashtami and the Makar Sankranti punya kaal were corrected after comparison with a reference panchang.</li></ul>
+  <p>Found an error? <a href={href('/contact/', lang)}>Tell us</a>; every fix is logged here.</p>
+  <p>Your kundli, on your phone, private: <a href={CONFIG.appUrl}>Jyotish Calc</a> runs on the same engine.</p>
+</>)}
+{page === 'privacy' && (mr ? <>
+  <p>हे संकेतस्थळ कुकी वापरत नाही आणि तुमचे नाव, फोन, ईमेल किंवा स्थान गोळा करत नाही.</p>
+  <ul><li>तुम्ही निवडलेले शहर आणि भाषा फक्त तुमच्या फोनमध्ये (localStorage) साठवली जाते.</li>
+  <li>"माझे दिवस" मधील वाढदिवस व स्मृतिदिन फक्त तुमच्या फोनमध्ये राहतात. आमच्या सर्व्हरवर ते कधीही जात नाहीत.</li>
+  <li>भेटींची संख्या मोजण्यासाठी Cloudflare Web Analytics वापरले जाते; ते कुकी वापरत नाही.</li>
+  <li>तुम्ही स्वतः स्मरणपत्रे चालू केल्यास तुमच्या ब्राउझरचा पुश पत्ता आणि निवडलेले सण साठवले जातात, नाव नाही. एका टॅपने बंद करता येतात.</li>
+  <li>जाहिराती सुरू केल्यास, जाहिरात कंपनीचे स्वतःचे धोरण लागू होईल आणि ते इथे नमूद केले जाईल.</li></ul>
+</> : <>
+  <p>This site uses no cookies and collects no name, phone, email or location.</p>
+  <ul><li>Your chosen city and language are stored only on your device (localStorage).</li>
+  <li>Birthdays and anniversaries in "My dates" stay only on your device and are never sent to our server.</li>
+  <li>Cloudflare Web Analytics counts visits without cookies.</li>
+  <li>If you turn on reminders, your browser's push address and chosen events are stored, not your name. One tap turns them off.</li>
+  <li>If ads are ever enabled, the ad provider's own policy will apply and be named here.</li></ul>
+</>)}
+{page === 'contact' && <>
+  <p>{mr ? 'चूक आढळली? कृपया शहर, तारीख आणि कोणती वेळ चुकीची वाटते ते लिहा. शक्य असल्यास तुम्ही कोणत्या पंचांगाशी तुलना केली तेही सांगा.' : 'Found an error? Please send the city, the date and which time looks wrong, and which panchang you compared with.'}</p>
+  <p><a class="btn primary" href={`mailto:${CONFIG.contactEmail}`}>{CONFIG.contactEmail}</a></p>
+  <p>{mr ? 'किंवा GitHub वर ' : 'Or open an issue on '}<a href={REPO + '/issues'}>GitHub</a>{mr ? ' issue उघडा.' : '.'}</p>
+</>}
+{page === 'disclaimer' && (mr ? <>
+  <p>हे पंचांग म्हणजे खगोलशास्त्रीय गणनेवर आधारित कॅलेंडर आहे. आम्ही आरोग्य, मृत्यू, कायदा किंवा पैसा यांविषयी कोणतेही भविष्य सांगत नाही.</p>
+  <p>सणांच्या तारखा शास्त्रीय नियमांवरून काढल्या आहेत; मात्र कुटुंब, संप्रदाय किंवा स्थानिक मंदिराची परंपरा वेगळी असू शकते. धार्मिक विधीसाठी आपल्या पुरोहितांचा सल्ला घ्या.</p>
+  <p>आम्ही अचूकतेसाठी प्रयत्न करतो, पण कोणत्याही निर्णयाची जबाबदारी वापरकर्त्याची आहे.</p>
+</> : <>
+  <p>This panchang is a calendar based on astronomical calculation. We make no predictions about health, death, law or money.</p>
+  <p>Festival dates follow classical rules, but your family, sampradaya or local temple may follow a different custom. Ask your priest for religious rites.</p>
+  <p>We work hard on accuracy, but decisions remain the user's responsibility.</p>
+</>)}
+</Base>

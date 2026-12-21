@@ -1,0 +1,58 @@
+---
+// The signature "sun arc": one panchang day from sunrise, over sunset, to the next sunrise.
+// Day is the high arc, night the shallow arc below the horizon. Periods are shaded on the arc.
+import type { Day } from '../lib/data';
+import type { Lang } from '../lib/names';
+import { minutes, time, UI } from '../lib/fmt';
+interface Props { day: Day; lang: Lang; live?: boolean }
+const { day: d, lang, live = false } = Astro.props;
+const u = UI[lang];
+const W = 360, X0 = 14, X1 = 346, BASE = 92, H = 70, NH = 22;
+const t0 = minutes(d.sr), ts = minutes(d.ss), t1 = minutes(d.sr2);
+const xs = X0 + ((ts - t0) / (t1 - t0)) * (X1 - X0);
+function pt(m: number): [number, number] {
+  if (m <= ts) { const f = (m - t0) / (ts - t0); return [X0 + f * (xs - X0), BASE - H * Math.sin(Math.PI * f)]; }
+  const f = (m - ts) / (t1 - ts); return [xs + f * (X1 - xs), BASE + NH * Math.sin(Math.PI * f)];
+}
+function path(a: number, b: number) {
+  const n = 24; let s = '';
+  for (let i = 0; i <= n; i++) { const [x, y] = pt(a + ((b - a) * i) / n); s += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); }
+  return s;
+}
+const night = t1 - ts;
+const brahmaNext: [number, number] = [t1 - (2 * night) / 15, t1 - night / 15];
+type Seg = { k: string; c: string; a: number; b: number; label: string };
+const segs: Seg[] = [];
+const add = (k: string, c: string, s: [string, string] | null, label: string) => { if (s) segs.push({ k, c, a: minutes(s[0]), b: minutes(s[1]), label }); };
+add('rk', 'b', d.rk, u.rahu); add('yg', 'b', d.yg, u.yama); add('gk', 'm', d.gk, u.gulika);
+if (d.w !== 3) add('ab', 'g', d.ab, u.abhijit);
+segs.push({ k: 'bm', c: 'g', a: brahmaNext[0], b: brahmaNext[1], label: u.brahma });
+const [mx] = pt((t0 + ts) / 2);
+// Data for the live marker and status chip (read by /app.js).
+const periods = [
+  ...segs.map((s) => ({ k: s.k, c: s.c, a: s.a, b: s.b, l: s.label })),
+  { k: 'bm0', c: 'g', a: minutes(d.bm![0]), b: minutes(d.bm![1]), l: u.brahma },
+  ...d.dm.filter(Boolean).map((s) => ({ k: 'dm', c: 'b', a: minutes(s![0]), b: minutes(s![1]), l: u.dur })),
+];
+const arcData = JSON.stringify({ t0, ts, t1, X0, X1, xs, BASE, H, NH, p: periods, until: u.until, running: u.running });
+---
+<figure class="arc" aria-label={lang === 'mr' ? `दिवसाचा आलेख: सूर्योदय ${time(d.sr, lang)}, सूर्यास्त ${time(d.ss, lang)}` : `Day chart: sunrise ${time(d.sr, lang)}, sunset ${time(d.ss, lang)}`}>
+<svg viewBox={`0 0 ${W} 136`} role="img" aria-hidden="true">
+  <path d={path(t0, ts)} fill="none" stroke="var(--sun)" stroke-width="2" stroke-dasharray="1 0" opacity=".55"/>
+  <path d={path(ts, t1)} fill="none" stroke="var(--night)" stroke-width="2" opacity=".6"/>
+  <line x1="4" x2={W - 4} y1={BASE} y2={BASE} stroke="currentColor" stroke-width="1"/>
+  {segs.map((s) => <path d={path(s.a, s.b)} fill="none" class={s.c} stroke="currentColor" stroke-width="7" stroke-linecap="butt"><title>{s.label}</title></path>)}
+  <circle cx={X0} cy={BASE} r="4" fill="var(--sun)"/>
+  <circle cx={xs} cy={BASE} r="4" fill="var(--sun)"/>
+  <circle cx={X1} cy={BASE} r="4" fill="var(--sun)"/>
+  <text x={X0} y={BASE + 34} font-size="13" fill="currentColor">{time(d.sr, lang)}</text>
+  <text x={xs} y={BASE + 34} font-size="13" fill="currentColor" text-anchor="middle">{time(d.ss, lang)}</text>
+  <text x={X1} y={BASE + 34} font-size="13" fill="currentColor" text-anchor="end">{time(d.sr2, lang)}</text>
+  <text x={mx} y={BASE - H - 6} font-size="12" fill="currentColor" text-anchor="middle" opacity=".7">{lang === 'mr' ? 'मध्याह्न' : 'midday'}</text>
+  {live && <g id="now" style="display:none"><line id="nowl" x1="0" x2="0" y1="6" y2={BASE + 22} stroke="currentColor" stroke-width="1" stroke-dasharray="2 2"/><circle id="nowc" r="6.5" fill="var(--sun)" stroke="var(--paper)" stroke-width="2"/></g>}
+</svg>
+<figcaption class="muted" style="font-size:.85rem">
+  <span class="b">■</span> {u.rahu}, {u.yama} &nbsp; <span class="m">■</span> {u.gulika} &nbsp; <span class="g">■</span> {d.w !== 3 ? `${u.abhijit}, ` : ''}{u.brahma}
+</figcaption>
+</figure>
+{live && <script type="application/json" id="arcdata" set:html={arcData} />}

@@ -1,0 +1,6 @@
+---
+import V from '../../../../views/Festival.astro';
+import { festPaths } from '../../../../lib/paths';
+export const getStaticPaths = festPaths;
+---
+<V lang="en" slug={Astro.props.slug} />

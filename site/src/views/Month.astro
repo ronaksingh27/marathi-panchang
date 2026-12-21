@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import { cityBySlug, monthDays, MONTHS, today } from '../lib/data';
+import type { Lang } from '../lib/names';
+import { tithiName, NAKSHATRA, WEEKDAY, MONTH } from '../lib/names';
+import { href, UI, monthLabel, time, shortDate } from '../lib/fmt';
+import { monthPath, dayPath } from '../lib/paths';
+import { festLabel, sortFest } from '../lib/extras';
+interface Props { city: string; ym: string; lang: Lang }
+const { city: slug, ym, lang } = Astro.props;
+const city = cityBySlug[slug]; const u = UI[lang];
+const days = monthDays(slug, ym);
+const cn = lang === 'mr' ? city.mr : city.en;
+const ml = monthLabel(ym, lang);
+const lead = days[0].w;
+const cells: (typeof days[number] | null)[] = [...Array(lead).fill(null), ...days];
+while (cells.length % 7) cells.push(null);
+const weeks = Array.from({ length: cells.length / 7 }, (_, i) => cells.slice(i * 7, i * 7 + 7));
+const idx = MONTHS.indexOf(ym);
+const prev = MONTHS[idx - 1], next = MONTHS[idx + 1];
+const td = today();
+const pk = (i: number) => (i === 14 || i === 29 ? '' : i < 15 ? (lang === 'mr' ? 'शु. ' : 'S ') : (lang === 'mr' ? 'व. ' : 'K '));
+const lunar = [...new Set(days.map((d) => (d.mo.a ? (lang === 'mr' ? 'अधिक ' : 'Adhik ') : '') + MONTH[lang][d.mo.i]))].join(' – ');
+const important = days.flatMap((d) => sortFest(d.f).map((s) => ({ d, ...festLabel(s, lang) })));
+const title = lang === 'mr' ? `मराठी कॅलेंडर ${ml} – ${cn} | तिथी, सण, सूर्योदय` : `Marathi Calendar ${ml} – ${cn} | Tithi, festivals, sunrise`;
+const desc = lang === 'mr'
+  ? `${cn}साठी ${ml} चे मराठी कॅलेंडर: रोजची तिथी, ${lunar} मास, सण-व्रते (${important.slice(0, 3).map((x) => x.name).join(', ')}) आणि सूर्योदय. छापण्यायोग्य.`
+  : `${ml} Marathi calendar for ${cn}: daily tithi, ${lunar} month, festivals and vrats (${important.slice(0, 3).map((x) => x.name).join(', ')}) and sunrise. Printable.`;
+const link = (iso: string) => city.dayPages ? href(dayPath(slug, iso), lang) : null;
+---
+<Base lang={lang} title={title} description={desc} path={monthPath(slug, ym)} crumbs={[{ name: cn, path: `/${slug}/` }, { name: ml, path: monthPath(slug, ym) }]}>
+  <h1>{lang === 'mr' ? `मराठी कॅलेंडर ${ml} – ${cn}` : `Marathi calendar ${ml} – ${cn}`}</h1>
+  <p class="sub">{lunar}, {lang === 'mr' ? 'शके' : 'Shaka'} {[...new Set(days.map((d) => d.sk))].join('–')}</p>
+  <table class="cal" style="margin-top:1rem">
+    <thead><tr>{WEEKDAY[lang].map((w) => <th scope="col">{lang === 'mr' ? w.slice(0, 3) : w.slice(0, 3)}</th>)}</tr></thead>
+    <tbody>{weeks.map((wk) => <tr>{wk.map((d) => d ? (
+      <td class={d.d === td ? 'td' : undefined}>{(() => { const L = link(d.d); const inner = <><span class="n">{+d.d.slice(8)}</span>{pk(d.t[0][0])}{tithiName(d.t[0][0], lang)}{sortFest(d.f).slice(0, 1).map((s) => <span class="fe" style="display:block">{festLabel(s, lang).name}</span>)}</>; return L ? <a href={L}>{inner}</a> : inner; })()}</td>
+    ) : <td />)}</tr>)}</tbody>
+  </table>
+  <p class="noprint"><button class="btn" type="button" onclick="print()">{u.print}</button></p>
+
+  <h2>{lang === 'mr' ? 'या महिन्यातील सण आणि व्रते' : 'Festivals and vrats this month'}</h2>
+  <ul class="list">{important.map((x) => <li>{shortDate(x.d.d, lang)}, {WEEKDAY[lang][x.d.w]}: {x.path ? <a href={href(x.path, lang)}>{x.name}</a> : x.name}</li>)}</ul>
+
+  <h2>{lang === 'mr' ? 'रोजची तिथी, नक्षत्र आणि सूर्योदय' : 'Daily tithi, nakshatra and sunrise'}</h2>
+  <table>
+    <thead><tr><th>{u.date}</th><th>{u.tithi}</th><th>{u.nakshatra}</th><th>{u.sunrise} / {u.sunset}</th></tr></thead>
+    <tbody>{days.map((d) => <tr><td>{(() => { const L = link(d.d); return L ? <a href={L}>{+d.d.slice(8)}</a> : +d.d.slice(8); })()}</td><td>{pk(d.t[0][0])}{tithiName(d.t[0][0], lang)}</td><td>{NAKSHATRA[lang][d.n[0][0]]}</td><td>{time(d.sr, lang).replace(/^\S+ /, lang === 'mr' ? '' : '')} / {time(d.ss, lang).replace(/^\S+ /, lang === 'mr' ? '' : '')}</td></tr>)}</tbody>
+  </table>
+  <p class="muted" style="font-size:.85rem">{lang === 'mr' ? 'तिथी व नक्षत्र सूर्योदयाच्या वेळचे आहेत. शु. = शुद्ध (शुक्ल), व. = वद्य (कृष्ण).' : 'Tithi and nakshatra are those at sunrise. S = Shukla, K = Krishna paksha.'}</p>
+  <nav class="pager" aria-label={lang === 'mr' ? 'महिने' : 'Months'}>
+    {prev ? <a class="btn" rel="prev" href={href(monthPath(slug, prev), lang)}>‹ {monthLabel(prev, lang)}</a> : <span />}
+    <a class="btn" href={href(`/${slug}/`, lang)}>{u.today}</a>
+    {next ? <a class="btn" rel="next" href={href(monthPath(slug, next), lang)}>{monthLabel(next, lang)} ›</a> : <span />}
+  </nav>
+</Base>

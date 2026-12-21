@@ -1,0 +1,15 @@
+{
+  "name": "marathi-panchang",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-or-later",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node scripts/postbuild.mjs",
+    "check:budget": "node scripts/budget.mjs",
+    "check:links": "node scripts/links.mjs"
+  },
+  "dependencies": {
+    "astro": "^5.18.2"
+  }
+}

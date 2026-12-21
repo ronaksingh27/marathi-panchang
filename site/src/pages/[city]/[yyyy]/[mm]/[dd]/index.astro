@@ -1,0 +1,6 @@
+---
+import V from '../../../../../views/DayPage.astro';
+import { dayPaths } from '../../../../../lib/paths';
+export const getStaticPaths = dayPaths;
+---
+<V lang="mr" city={Astro.props.city} date={Astro.props.date} />

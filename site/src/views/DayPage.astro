@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import DayView from '../components/DayView.astro';
+import { cityBySlug, day, addDays, inRange, today } from '../lib/data';
+import type { Lang } from '../lib/names';
+import { tithiFull, NAKSHATRA } from '../lib/names';
+import { longDate, href, UI, span, monthLabel } from '../lib/fmt';
+import { monthPath, dayPath } from '../lib/paths';
+interface Props { city: string; date: string; lang: Lang }
+const { city: slug, date, lang } = Astro.props;
+const city = cityBySlug[slug]; const u = UI[lang];
+const d = day(slug, date)!;
+const cn = lang === 'mr' ? city.mr : city.en;
+const ld = longDate(date, lang, false);
+const title = lang === 'mr' ? `पंचांग ${ld} – ${cn} | तिथी, नक्षत्र, राहू काळ` : `Panchang ${ld} – ${cn} | Tithi, Nakshatra, Rahu Kaal`;
+const desc = lang === 'mr'
+  ? `${ld} रोजी ${cn}: ${tithiFull(d.t[0][0], 'mr')}, ${NAKSHATRA.mr[d.n[0][0]]} नक्षत्र, राहू काळ ${span(d.rk, 'mr')}, सूर्योदय आणि सर्व मुहूर्त.`
+  : `${cn} on ${ld}: ${tithiFull(d.t[0][0], 'en')}, ${NAKSHATRA.en[d.n[0][0]]} nakshatra, Rahu Kaal ${span(d.rk, 'en')}, sunrise and every muhurat.`;
+const prev = addDays(date, -1), nxt = addDays(date, 1);
+const isToday = date === today();
+---
+<Base lang={lang} title={title} description={desc} path={dayPath(slug, date)}
+  crumbs={[{ name: cn, path: `/${slug}/` }, { name: monthLabel(date.slice(0, 7), lang), path: monthPath(slug, date.slice(0, 7)) }, { name: ld, path: dayPath(slug, date) }]}>
+  <DayView d={d} city={city} lang={lang} live={isToday} title={lang === 'mr' ? `पंचांग – ${cn}, ${ld}` : `Panchang – ${cn}, ${ld}`} />
+  <nav class="pager" aria-label={lang === 'mr' ? 'दिवस' : 'Days'}>
+    {inRange(prev) ? <a class="btn" rel="prev" href={href(dayPath(slug, prev), lang)}>‹ {u.prevDay}</a> : <span />}
+    <a class="btn" href={href(monthPath(slug, date.slice(0, 7)), lang)}>{u.month_}</a>
+    {inRange(nxt) ? <a class="btn" rel="next" href={href(dayPath(slug, nxt), lang)}>{u.nextDay} ›</a> : <span />}
+  </nav>
+</Base>

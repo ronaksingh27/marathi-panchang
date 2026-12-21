@@ -1,0 +1,100 @@
+---
+import Base from '../layouts/Base.astro';
+import { festivals, cities, SITE, REF_CITY } from '../lib/data';
+import type { Lang } from '../lib/names';
+import { tithiFull, MUHURAT, MONTH } from '../lib/names';
+import { href, UI, longDate, time, span } from '../lib/fmt';
+import { FEST } from '../content/festivals';
+import { CONFIG } from '../config';
+import fs from 'node:fs';
+interface Props { slug: string; lang: Lang }
+const { slug, lang } = Astro.props;
+const u = UI[lang];
+const F = FEST[slug]; const t = F[lang];
+const rec = festivals().festivals.find((f) => f.slug === slug)!;
+const ref = rec.cities[REF_CITY];
+const sameDate = cities.every((c) => rec.cities[c.slug]?.date === ref.date);
+const date = ref.date;
+const isSolar = slug === 'makar-sankranti';
+const mainKeys = [...new Set(ref.m.map((m) => m.k))].filter((k) => k !== 'harivasara-end');
+const cell = (c: string, k: string) => {
+  const m = rec.cities[c]?.m.find((x) => x.k === k); if (!m) return '—';
+  return m.s ? span(m.s, lang, rec.cities[c].date) : time(m.at, lang, rec.cities[c].date);
+};
+const ldate = longDate(date, lang);
+// "Why this date": generated from the computed tithi and rule.
+const ruleText: Record<string, [string, string]> = {
+  sunrise: ['सूर्योदयाला ही तिथी असलेला दिवस (उदय तिथी) घेतला जातो.', 'The day with this tithi at sunrise (udaya tithi) is taken.'],
+  madhyahna: ['ज्या दिवशी मध्याह्न काळात तिथी असते तो दिवस घेतला जातो.', 'The day whose madhyahna this tithi covers is taken.'],
+  purvahna: ['ज्या दिवशी सकाळच्या पूर्वाह्ण काळात तिथी असते तो दिवस घेतला जातो.', 'The day whose forenoon this tithi covers is taken.'],
+  aparahna: ['ज्या दिवशी अपराह्ण काळात तिथी असते तो दिवस घेतला जातो.', 'The day whose aparahna this tithi covers is taken.'],
+  pradosh: ['ज्या दिवशी प्रदोष काळात तिथी असते तो दिवस घेतला जातो.', 'The day whose pradosh (evening) this tithi covers is taken.'],
+  nishita: ['ज्या रात्री मध्यरात्रीच्या निशीथ काळात तिथी असते तो दिवस घेतला जातो.', 'The night whose midnight (nishita) this tithi covers is taken.'],
+  abhyanga: ['सूर्योदयापूर्वीच्या अरुणोदय काळात तिथी असलेला दिवस घेतला जातो.', 'The day whose dawn (arunodaya) this tithi covers is taken.'],
+  ghatasthapana: ['आश्विन शुद्ध प्रतिपदेचा दिवस घेतला जातो.', 'The day of Ashwin Shukla Pratipada is taken.'],
+  vijay: ['ज्या दिवशी अपराह्ण काळात दशमी असते तो दिवस घेतला जातो.', 'The day whose aparahna Dashami covers is taken.'],
+  rakhi: ['पौर्णिमा असताना आणि भद्रा टाळून राखी बांधली जाते.', 'Rakhi is tied while Purnima lasts, avoiding bhadra.'],
+  holika: ['प्रदोष काळात पौर्णिमा असलेल्या दिवशी दहन होते.', 'The fire is lit on the day Purnima covers pradosh.'],
+  'holika-bhadra': ['प्रदोष काळात पौर्णिमा असलेल्या दिवशी दहन होते.', 'The fire is lit on the day Purnima covers pradosh.'],
+  parana: ['सूर्योदयाला एकादशी असलेला दिवस (स्मार्त पद्धत) घेतला जातो.', 'The day with Ekadashi at sunrise (smarta rule) is taken.'],
+};
+const ruleK = slug === 'tulsi-vivah' ? 'sunrise' : (mainKeys[0] === 'sankranti' ? '' : mainKeys[0]);
+const why = isSolar
+  ? (lang === 'mr'
+    ? `सूर्य ${time(ref.m[0].at, lang, '')} या क्षणी मकर राशीत प्रवेश करतो (लाहिरी अयनांश, सायन नव्हे). ${ref.note === 'after-sunset' ? 'हा क्षण सूर्यास्तानंतर असल्याने पुण्यकाळ दुसऱ्या दिवशी सूर्योदयापासून सूर्यास्तापर्यंत आहे.' : ''}`
+    : `The Sun enters sidereal Makara at ${time(ref.m[0].at, lang, '')} (Lahiri ayanamsa). ${ref.note === 'after-sunset' ? 'That is after sunset, so the punya kaal is the next day from sunrise to sunset.' : ''}`)
+  : (lang === 'mr'
+    ? `2027 मध्ये ही तिथी ${time(ref.tithi![0], lang, '')} ला सुरू होऊन ${time(ref.tithi![1], lang, '')} ला संपते (मुंबईच्या वेळेनुसार; तिथीचे क्षण सर्व शहरांत सारखेच असतात). ${ruleText[ruleK]?.[0] ?? ''} म्हणून तारीख ${ldate}.${ref.note === 'kshaya' ? ' या वर्षी ही तिथी क्षय आहे: ती कोणत्याही सूर्योदयाला नसते, म्हणून ती ज्या दिवशी येते तो दिवस घेतला आहे.' : ''}${ref.note === 'bhadra-next-day' ? ' पहिल्या दिवशी दिवसभर भद्रा असल्याने आणि दुसऱ्या दिवशी सकाळी तीन मुहूर्तांहून अधिक पौर्णिमा असल्याने राखी दुसऱ्या दिवशी आहे.' : ''}${ref.note === 'rohini-at-nishita' ? ' सूर्योदयाला अष्टमी असलेल्या या दिवशी मध्यरात्री रोहिणी नक्षत्र आहे, म्हणून हा दिवस घेतला आहे.' : ''}`
+    : `In 2027 this tithi runs from ${time(ref.tithi![0], lang, '')} to ${time(ref.tithi![1], lang, '')} (Mumbai clock; the tithi moments are the same in every city). ${ruleText[ruleK]?.[1] ?? ''} That gives ${ldate}.${ref.note === 'kshaya' ? ' This year the tithi is kshaya: it holds at no sunrise, so the day on which it falls is taken.' : ''}${ref.note === 'bhadra-next-day' ? ' Bhadra covers the whole first day and Purnima lasts more than three muhurtas into the next morning, so rakhi is on the second day.' : ''}${ref.note === 'rohini-at-nishita' ? ' This day has Ashtami at sunrise and Rohini at midnight, so it is preferred.' : ''}`);
+const title = lang === 'mr'
+  ? `${t.name} 2027: तारीख, मुहूर्त वेळ – मुंबई, पुणे व सर्व शहरे`
+  : `${t.name} 2027: date and muhurat time – Mumbai, Pune and every city`;
+const mk0 = ref.m.find((m) => m.s) ?? ref.m[0];
+const desc = lang === 'mr'
+  ? `${t.name} 2027 ${ldate} रोजी. ${MUHURAT[mk0.k]?.mr ?? ''} मुंबई ${mk0.s ? span(mk0.s, 'mr', date) : time(mk0.at, 'mr', date)}. महाराष्ट्रातील 50 शहरांच्या वेळा आणि या तारखेमागचे कारण.`
+  : `${t.name} 2027 is on ${ldate}. ${MUHURAT[mk0.k]?.en ?? ''} in Mumbai: ${mk0.s ? span(mk0.s, 'en', date) : time(mk0.at, 'en', date)}. Times for 50 Maharashtra cities and why this date.`;
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'Event', name: `${t.name} 2027`, startDate: date, endDate: date, eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', eventStatus: 'https://schema.org/EventScheduled', description: t.short, image: `${SITE}/og/${slug}.png`, location: { '@type': 'Place', name: lang === 'mr' ? 'महाराष्ट्र' : 'Maharashtra', address: { '@type': 'PostalAddress', addressRegion: 'Maharashtra', addressCountry: 'IN' } } },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: t.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+const affiliates = (() => { try { return JSON.parse(fs.readFileSync('src/affiliates.json', 'utf8'))[slug] ?? []; } catch { return []; } })();
+const relatedLink = F.related === 'ekadashi' ? ['/ekadashi-2027/', u.ekadashi] : F.related === 'purnima' ? ['/purnima-amavasya-2027/', u.purnimaAmavasya] : null;
+const others = Object.keys(FEST).filter((s) => s !== slug);
+const nextFest = festivals().festivals.filter((f) => FEST[f.slug] && f.cities[REF_CITY].date > date).sort((a, b) => a.cities[REF_CITY].date.localeCompare(b.cities[REF_CITY].date))[0];
+---
+<Base lang={lang} title={title} description={desc} path={`/festivals/${slug}-2027/`} og={`/og/${slug}.png`} jsonld={ld}
+  crumbs={[{ name: u.festivals + ' 2027', path: '/festivals/2027/' }, { name: t.name, path: `/festivals/${slug}-2027/` }]}>
+  <h1>{t.name} 2027</h1>
+  <p class="sub">{t.short}</p>
+  <dl class="answer">
+    <div class="big"><dt>{u.date}</dt><dd>{ldate}{!sameDate && <small>{lang === 'mr' ? 'काही शहरांत तारीख वेगळी; खालील तक्ता पहा.' : 'Some cities differ; see the table below.'}</small>}</dd></div>
+    {ref.m.filter((m) => m.k !== 'harivasara-end').map((m) => <div><dt>{MUHURAT[m.k]?.[lang] ?? m.k} ({lang === 'mr' ? 'मुंबई' : 'Mumbai'})</dt><dd>{m.s ? span(m.s, lang, date) : time(m.at, lang, date)}</dd></div>)}
+    {!isSolar && ref.tithi && <div><dt>{u.tithi}</dt><dd>{span(ref.tithi, lang, date)}</dd></div>}
+  </dl>
+
+  <h2>{lang === 'mr' ? `${t.name} विषयी` : `About ${t.name}`}</h2>
+  {t.body.map((p) => <p>{p}</p>)}
+  <h2>{lang === 'mr' ? '2027 मध्ये हीच तारीख का?' : 'Why this date in 2027?'}</h2>
+  <p>{why}</p>
+
+  <h2 id="cities">{u.allCities}</h2>
+  <p class="muted">{lang === 'mr' ? 'हे वेळापत्रक कुटुंबासोबत शेअर करा.' : 'Share these times with your family.'} <button class="btn" type="button" data-share data-title={`${t.name} 2027`} data-img={`/og/${slug}.png`}>{lang === 'mr' ? 'शेअर करा' : 'Share'}</button></p>
+  <div style="overflow-x:auto">
+  <table>
+    <thead><tr><th scope="col">{u.city}</th>{!sameDate && <th scope="col">{u.date}</th>}{mainKeys.map((k) => <th scope="col">{MUHURAT[k]?.[lang] ?? k}</th>)}</tr></thead>
+    <tbody>{cities.map((c) => <tr><th scope="row"><a href={href(`/${c.slug}/`, lang)}>{lang === 'mr' ? c.mr : c.en}</a></th>{!sameDate && <td>{rec.cities[c.slug] ? longDate(rec.cities[c.slug].date, lang, false) : '—'}</td>}{mainKeys.map((k) => <td>{cell(c.slug, k)}</td>)}</tr>)}</tbody>
+  </table>
+  </div>
+
+  <h2>{lang === 'mr' ? 'नेहमीचे प्रश्न' : 'Questions'}</h2>
+  {t.faq.map(([q, a]) => <><h3>{q}</h3><p>{a}</p></>)}
+
+  {affiliates.length > 0 && <aside class="note"><p style="margin:0 0 .3rem"><strong>{lang === 'mr' ? `${t.name}साठी पूजा साहित्य` : `Puja items for ${t.name}`}</strong> <small class="muted">({lang === 'mr' ? 'संलग्न दुवे' : 'Affiliate links'})</small></p><ul>{affiliates.map((a: { label: string; url: string }) => <li><a href={a.url} rel="sponsored nofollow noopener">{a.label}</a></li>)}</ul></aside>}
+
+  <h2>{lang === 'mr' ? 'पुढील सण' : 'Next festival'}</h2>
+  <ul class="list">
+    {nextFest && <li><a href={href(`/festivals/${nextFest.slug}-2027/`, lang)}>{FEST[nextFest.slug][lang].name}</a> – {longDate(nextFest.cities[REF_CITY].date, lang)}</li>}
+    {relatedLink && <li><a href={href(relatedLink[0], lang)}>{relatedLink[1]} 2027</a></li>}
+    <li><a href={href('/festivals/2027/', lang)}>{lang === 'mr' ? '2027 चे सर्व सण' : 'All festivals of 2027'}</a></li>
+  </ul>
+</Base>

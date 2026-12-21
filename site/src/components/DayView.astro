@@ -1,0 +1,90 @@
+---
+import type { Day, City } from '../lib/data';
+import { addDays, day as getDay, inRange } from '../lib/data';
+import type { Lang } from '../lib/names';
+import { tithiFull, NAKSHATRA, YOGA, karanaName, MONTH, RASHI, WEEKDAY, SAMVATSARA_MR, SAMVATSARA_EN, paksha } from '../lib/names';
+import { time, span, href, UI, longDate, minutes, shortDate } from '../lib/fmt';
+import { festLabel, sortFest, subhashitaFor, vratFor } from '../lib/extras';
+import { next, daysBetween } from '../lib/upcoming';
+import { FEST } from '../content/festivals';
+import SunArc from './SunArc.astro';
+import Tag from './Tag.astro';
+interface Props { d: Day; city: City; lang: Lang; live?: boolean; headingLevel?: 'h1' | 'h2'; title: string }
+const { d, city, lang, live = false, title } = Astro.props;
+const u = UI[lang];
+const cn = lang === 'mr' ? city.mr : city.en;
+const t0 = d.t[0][0];
+const mo = (d.mo.a ? (lang === 'mr' ? 'अधिक ' : 'Adhik ') : '') + MONTH[lang][d.mo.i];
+const sv = (lang === 'mr' ? SAMVATSARA_MR : SAMVATSARA_EN)[d.sv] ?? '';
+const ref = d.d;
+let fest = sortFest(d.f);
+if (fest.includes('ashadhi-ekadashi')) fest = fest.filter((x) => x !== 'ekadashi:devshayani');
+if (fest.includes('kartiki-ekadashi')) fest = fest.filter((x) => x !== 'ekadashi:prabodhini');
+const vrat = vratFor(t0, lang);
+const sub = subhashitaFor(d.d);
+const tomorrowIso = addDays(d.d, 1);
+const tm = inRange(tomorrowIso) ? getDay(city.slug, tomorrowIso) : undefined;
+const nf = next(city.slug, addDays(d.d, 1), 'festival', 2);
+const ne = next(city.slug, d.d, 'ekadashi')[0];
+const ns = next(city.slug, d.d, 'sankashti')[0];
+const L = { g: u.good, m: u.mixed, b: u.caution } as const;
+const liveData = live ? JSON.stringify({
+  t: d.t.map(([i, e]) => [tithiFull(i, lang), minutes(e)]), n: d.n.map(([i, e]) => [NAKSHATRA[lang][i], minutes(e)]),
+  fmt: lang,
+}) : '';
+---
+<h1>{title}</h1>
+<p class="sub">{WEEKDAY[lang][d.w]}, {longDate(d.d, lang, false)}<br>{mo} {paksha(t0, lang)}, {lang === 'mr' ? `शके ${d.sk}` : `Shaka ${d.sk}`}{sv && `, ${sv} ${lang === 'mr' ? 'संवत्सर' : 'samvatsara'}`}</p>
+<SunArc day={d} lang={lang} live={live} />
+{live && <p class="status" id="status" aria-live="polite"></p>}
+{live && <script type="application/json" id="daydata" set:html={liveData} />}
+<dl class="answer">
+  <div class="big"><dt>{u.tithi}</dt><dd id="tithiNow">{tithiFull(t0, lang)}<small>{d.t.length > 1 ? `${time(d.t[0][1], lang, ref)} ${u.until}, ${u.then} ${tithiFull(d.t[1][0], lang)}` : ''}</small></dd></div>
+  <div><dt>{u.nakshatra}</dt><dd id="nakNow">{NAKSHATRA[lang][d.n[0][0]]} <span class="muted">{time(d.n[0][1], lang, ref)} {u.until}</span></dd></div>
+  <div><dt>{u.weekday}</dt><dd>{WEEKDAY[lang][d.w]}</dd></div>
+  <div><dt>{u.sunrise}</dt><dd>{time(d.sr, lang)}</dd></div>
+  <div><dt>{u.sunset}</dt><dd>{time(d.ss, lang)}</dd></div>
+</dl>
+
+{(fest.length > 0 || vrat) && <div class="note">
+  {fest.length > 0 && <p style="margin:0"><strong>{lang === 'mr' ? 'आज' : 'Today'}:</strong> {fest.map((s, i) => { const f = festLabel(s, lang); return <>{i > 0 && ', '}{f.path ? <a href={href(f.path, lang)}>{f.name}</a> : f.name}</>; })}</p>}
+  {vrat && !fest.some((s) => s.startsWith('ekadashi') || s === 'purnima' || s === 'amavasya' || s === 'sankashti') && <p style="margin:0">{vrat}</p>}
+</div>}
+
+<h2>{lang === 'mr' ? 'आजचे काळ' : 'Periods of the day'}</h2>
+<dl class="rows">
+  <div><dt>{u.rahu} <Tag c={'b'} label={L['b']} /></dt><dd>{span(d.rk, lang, ref)}</dd></div>
+  <div><dt>{u.yama} <Tag c={'b'} label={L['b']} /></dt><dd>{span(d.yg, lang, ref)}</dd></div>
+  <div><dt>{u.gulika} <Tag c={'m'} label={L['m']} /></dt><dd>{span(d.gk, lang, ref)}</dd></div>
+  <div><dt>{u.abhijit} <Tag c={d.w === 3 ? 'm' : 'g'} label={L[d.w === 3 ? 'm' : 'g']} /></dt><dd>{span(d.ab, lang, ref)}{d.w === 3 && <><br><small class="muted">{u.wedAbhijit}</small></>}</dd></div>
+  <div><dt>{u.brahma} <Tag c={'g'} label={L['g']} /></dt><dd>{span(d.bm, lang, ref)}</dd></div>
+  <div><dt>{u.dur} <Tag c={'b'} label={L['b']} /></dt><dd>{d.dm.map((s, i) => <>{i > 0 && <br>}{span(s, lang, ref)}</>)}</dd></div>
+</dl>
+
+<h2>{lang === 'mr' ? 'संपूर्ण पंचांग' : 'Full panchang'}</h2>
+<dl class="rows">
+  <div><dt>{u.tithi}</dt><dd>{d.t.map(([i, e], k) => <>{k > 0 && <br>}{tithiFull(i, lang)} – {time(e, lang, ref)} {u.until}</>)}</dd></div>
+  <div><dt>{u.nakshatra}</dt><dd>{d.n.map(([i, e], k) => <>{k > 0 && <br>}{NAKSHATRA[lang][i]} – {time(e, lang, ref)} {u.until}</>)}</dd></div>
+  <div><dt>{u.yoga}</dt><dd>{d.y.map(([i, e], k) => <>{k > 0 && <br>}{YOGA[lang][i]} – {time(e, lang, ref)} {u.until}</>)}</dd></div>
+  <div><dt>{u.karana}</dt><dd>{d.k.map(([i, e], k) => <>{k > 0 && <br>}{karanaName(i, lang)} – {time(e, lang, ref)} {u.until}</>)}</dd></div>
+  <div><dt>{u.paksha}</dt><dd>{paksha(t0, lang)}</dd></div>
+  <div><dt>{u.month}</dt><dd>{mo}</dd></div>
+  <div><dt>{u.moonSign}</dt><dd>{d.mrs.map(([i, e], k) => <>{k > 0 && <br>}{RASHI[lang][i]}{d.mrs.length > 1 || e.slice(0, 10) === d.d ? ` – ${time(e, lang, ref)} ${u.until}` : ''}</>)}</dd></div>
+  <div><dt>{u.sunSign}</dt><dd>{RASHI[lang][d.srs]}</dd></div>
+  <div><dt>{u.moonrise}</dt><dd>{d.mr ? time(d.mr, lang) : u.noMoonrise}</dd></div>
+  <div><dt>{u.moonset}</dt><dd>{d.mset ? time(d.mset, lang) : '—'}</dd></div>
+  <div><dt>{lang === 'mr' ? 'शके / संवत्सर' : 'Shaka / samvatsara'}</dt><dd>{d.sk}{sv && ` / ${sv}`}</dd></div>
+</dl>
+
+<h2>{lang === 'mr' ? 'आजचे सुभाषित' : 'Today\'s subhashita'}</h2>
+<blockquote class="quote" lang="sa">{sub.sa.map((l) => <p>{l}</p>)}</blockquote>
+<p>{sub[lang]}</p>
+
+<h2>{lang === 'mr' ? 'पुढे काय' : 'Coming up'}</h2>
+<ul class="list">
+  {tm && <li>{u.tomorrow} ({shortDate(tm.d, lang)}): {tithiFull(tm.t[0][0], lang)}, {NAKSHATRA[lang][tm.n[0][0]]}; {u.sunrise} {time(tm.sr, lang)}{tm.f.length > 0 && <>; <strong>{sortFest(tm.f).map((s) => festLabel(s, lang).name)[0]}</strong></>}</li>}
+  {nf.map((e) => <li><a href={href(`/festivals/${e.slug}-2027/`, lang)}>{FEST[e.slug][lang].name}</a> – {longDate(e.date, lang)} <span class="muted">({u.inDays(daysBetween(d.d, e.date))})</span></li>)}
+  {ne && <li><a href={href('/ekadashi-2027/', lang)}>{u.nextEkadashi}</a>: {shortDate(ne.date, lang)} <span class="muted">({u.inDays(daysBetween(d.d, ne.date))})</span></li>}
+  {ns && <li><a href={href('/sankashti-2027/', lang)}>{u.nextSankashti}</a>: {shortDate(ns.date, lang)}, {u.moonrise} {time(ns.moonrise, lang)} <span class="muted">({u.inDays(daysBetween(d.d, ns.date))})</span></li>}
+</ul>
+<p class="noprint"><button class="btn primary" type="button" data-share data-title={`${title} – ${cn}`}>{u.share}</button></p>

@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import DayView from '../components/DayView.astro';
+import { cityBySlug, day, today } from '../lib/data';
+import type { Lang } from '../lib/names';
+import { tithiFull } from '../lib/names';
+import { longDate, href, span } from '../lib/fmt';
+import { monthPath, dayPath } from '../lib/paths';
+interface Props { city: string; lang: Lang }
+const { city: slug, lang } = Astro.props;
+const city = cityBySlug[slug];
+const iso = today();
+const d = day(slug, iso)!;
+const cn = lang === 'mr' ? city.mr : city.en;
+const title = lang === 'mr'
+  ? `आजचे पंचांग ${cn} – तिथी, नक्षत्र, राहू काळ | ${longDate(iso, 'mr', false)}`
+  : `Today's Panchang ${cn} – Tithi, Nakshatra, Rahu Kaal | ${longDate(iso, 'en', false)}`;
+const desc = lang === 'mr'
+  ? `${cn}चे आजचे पंचांग: ${tithiFull(d.t[0][0], 'mr')}, सूर्योदय-सूर्यास्त, राहू काळ ${span(d.rk, 'mr')}, अभिजित व ब्राह्म मुहूर्त आणि आजचे सण. स्विस एफेमेरिसने गणना.`
+  : `Panchang for ${cn} today: ${tithiFull(d.t[0][0], 'en')}, sunrise and sunset, Rahu Kaal ${span(d.rk, 'en')}, Abhijit and Brahma muhurat, and today's festivals. Computed with Swiss Ephemeris.`;
+---
+<Base lang={lang} title={title} description={desc} path={`/${slug}/`} crumbs={[{ name: cn, path: `/${slug}/` }]}>
+  <DayView d={d} city={city} lang={lang} live title={lang === 'mr' ? `आजचे पंचांग – ${cn}` : `Today's panchang – ${cn}`} />
+  <nav class="pager" aria-label={lang === 'mr' ? 'दिवस' : 'Days'}>
+    {city.dayPages && <a class="btn pre" href={href(dayPath(slug, iso), lang)}>{lang === 'mr' ? 'या दिवसाचे कायमचे पान' : 'Permanent page for this day'}</a>}
+    <a class="btn pre" href={href(monthPath(slug, iso.slice(0, 7)), lang)}>{lang === 'mr' ? 'या महिन्याचे कॅलेंडर' : 'This month\'s calendar'}</a>
+  </nav>
+</Base>
