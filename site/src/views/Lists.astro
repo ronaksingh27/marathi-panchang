@@ -5,6 +5,7 @@ import type { Lang } from '../lib/names';
 import { EKADASHI, MONTH, MUHURAT } from '../lib/names';
 import { href, UI, longDate, time, span } from '../lib/fmt';
 import { FEST } from '../content/festivals';
+import Remind from '../components/Remind.astro';
 interface Props { kind: 'festivals' | 'ekadashi' | 'sankashti' | 'purnima'; lang: Lang }
 const { kind, lang } = Astro.props;
 const u = UI[lang]; const f = festivals();
@@ -44,6 +45,7 @@ const ekaName = (n: string) => `${EKADASHI[n]?.[lang] ?? n} ${lang === 'mr' ? '�
     {f.purnimaAmavasya.map((p) => { const r = p.cities[REF_CITY]; return <tr><td>{longDate(r.date, lang)}</td><td>{(p.adhik ? (lang === 'mr' ? 'अधिक ' : 'Adhik ') : '') + MONTH[lang][p.month]} {p.tithi === 14 ? (lang === 'mr' ? 'पौर्णिमा' : 'Purnima') : (lang === 'mr' ? 'अमावास्या' : 'Amavasya')}</td><td>{span(r.tithi, lang, r.date)}</td></tr>; })}
   </tbody></table>}
   </div>
+  {(kind === 'ekadashi' || kind === 'festivals') && <Remind lang={lang} kind={kind} />}
   <p class="muted" style="margin-top:1rem">{lang === 'mr' ? 'तुमच्या शहराच्या नेमक्या वेळा शहराच्या पानावर आहेत.' : 'Exact times for your city are on its city page.'} <a href={href('/#city', lang)}>{u.changeCity}</a></p>
   <ul class="list">
     {kind !== 'festivals' && <li><a href={href('/festivals/2027/', lang)}>{u.festivals} 2027</a></li>}

@@ -1,0 +1,17 @@
+name = "panchang-push"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# 18:00 IST daily: send "tomorrow is …" reminders.
+[triggers]
+crons = ["30 12 * * *"]
+
+[[kv_namespaces]]
+binding = "KV"
+id = "REPLACE_WITH_KV_ID"   # wrangler kv namespace create PANCHANG
+
+[vars]
+SITE = "https://marathi-panchang.pages.dev"
+MONTHLY_CAP = "4"
+VAPID_SUBJECT = "mailto:hello@example.com"
+# Secrets (wrangler secret put): VAPID_PUBLIC_KEY, VAPID_PRIVATE_JWK, STATS_KEY

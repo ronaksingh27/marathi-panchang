@@ -1,0 +1,15 @@
+---
+// Opt-in reminder buttons, tied to something specific. Renders nothing until CONFIG.pushWorker is set.
+import { CONFIG } from '../config';
+import type { Lang } from '../lib/names';
+interface Props { lang: Lang; kind: 'festivals' | 'ekadashi' }
+const { lang, kind } = Astro.props;
+const mr = lang === 'mr';
+---
+{CONFIG.pushWorker && <aside class="note noprint" id="remind" data-w={CONFIG.pushWorker} data-vapid={CONFIG.vapidPublicKey}>
+  <p style="margin:0 0 .5rem">{kind === 'ekadashi' ? (mr ? 'प्रत्येक एकादशीच्या आदल्या संध्याकाळी आठवण हवी आहे का?' : 'Want a reminder the evening before every Ekadashi?') : (mr ? 'मोठ्या सणांच्या आदल्या संध्याकाळी आठवण हवी आहे का?' : 'Want a reminder the evening before each big festival?')}</p>
+  <button class="btn primary" type="button" data-pref={kind}>{mr ? 'हो, आठवण करून द्या' : 'Yes, remind me'}</button>
+  <button class="btn" type="button" data-stop>{mr ? 'सर्व आठवणी बंद करा' : 'Turn off all reminders'}</button>
+  <p class="muted" data-msg aria-live="polite" style="margin:.5rem 0 0;font-size:.85rem">{mr ? 'महिन्यात जास्तीत जास्त 4 आठवणी. नाव किंवा फोन नंबर लागत नाही.' : 'At most 4 a month. No name or phone number needed.'}</p>
+  <script is:inline src="/remind.js" defer></script>
+</aside>}

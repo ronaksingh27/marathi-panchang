@@ -16,9 +16,9 @@ const P = {
     t: mr ? 'गणना पद्धत' : 'Methodology',
     d: mr ? 'हे पंचांग कसे मोजले जाते: स्विस एफेमेरिस, लाहिरी अयनांश, सूर्योदयाची व्याख्या, सणांचे नियम आणि अचूकता चाचण्या.' : 'How this panchang is calculated: Swiss Ephemeris, Lahiri ayanamsa, the sunrise convention, festival rules and accuracy tests.',
   },
-  privacy: { t: mr ? 'गोपनीयता' : 'Privacy', d: mr ? 'आम्ही कुकी वापरत नाही आणि वैयक्तिक माहिती गोळा करत नाही.' : 'No cookies and no personal data.' },
-  contact: { t: mr ? 'संपर्क' : 'Contact', d: mr ? 'चूक आढळल्यास किंवा सूचना असल्यास आम्हाला कळवा.' : 'Report an error or send a suggestion.' },
-  disclaimer: { t: mr ? 'अस्वीकरण' : 'Disclaimer', d: mr ? 'हे पंचांग म्हणजे कॅलेंडर आहे, भविष्य नव्हे.' : 'This is a calendar, not fortune-telling.' },
+  privacy: { t: mr ? 'गोपनीयता' : 'Privacy', d: mr ? 'आम्ही कुकी वापरत नाही आणि वैयक्तिक माहिती गोळा करत नाही. शहर आणि माझे दिवस फक्त तुमच्या फोनमध्ये राहतात.' : 'No cookies and no personal data. Your city and My dates stay on your device; reminders are opt-in and anonymous.' },
+  contact: { t: mr ? 'संपर्क' : 'Contact', d: mr ? 'पंचांगात चूक आढळल्यास किंवा सूचना असल्यास आम्हाला ईमेल किंवा GitHub वर कळवा. प्रत्येक दुरुस्ती नोंदवली जाते.' : 'Report an error in the panchang or send a suggestion by email or on GitHub. Every fix is logged on the methodology page.' },
+  disclaimer: { t: mr ? 'अस्वीकरण' : 'Disclaimer', d: mr ? 'हे पंचांग म्हणजे खगोलशास्त्रीय गणनेवर आधारित कॅलेंडर आहे, भविष्य नव्हे. धार्मिक विधीसाठी आपल्या परंपरेचा सल्ला घ्या.' : 'This panchang is a calendar based on astronomical calculation, not fortune-telling. Follow your own tradition for rites.' },
 }[page];
 ---
 <Base lang={lang} title={`${P.t} | ${CONFIG.name[lang]}`} description={P.d} path={`/${page}/`} crumbs={[{ name: P.t, path: `/${page}/` }]}>

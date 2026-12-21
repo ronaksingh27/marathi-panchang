@@ -11,5 +11,9 @@
   },
   "dependencies": {
     "astro": "^5.18.2"
+  },
+  "devDependencies": {
+    "@lhci/cli": "^0.18.0",
+    "html-validate": "^9.7.2"
   }
 }

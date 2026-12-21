@@ -46,7 +46,8 @@
       return navigator.serviceWorker.ready.then(function (r) {
         return r.pushManager.getSubscription().then(function (s) { return s || r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key(S.vapid) }); });
       }).then(function (sub) {
-        return fetch(S.push + '/subscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sub: sub, events: [{ date: iso, title: x.name, lang: L }] }) }).then(function (r) { return r.ok; });
+        return fetch(S.push + '/subscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sub: sub, lang: L, events: [{ date: iso, title: x.name }] }) })
+          .then(function (r) { return r.json(); }).then(function (j) { navigator.serviceWorker.ready.then(function (r) { r.active && r.active.postMessage({ type: 'pushid', id: j.id, w: S.push }); }); return !!j.ok; });
       });
     }).catch(function () { return false; });
   }

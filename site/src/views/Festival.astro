@@ -6,6 +6,7 @@ import { tithiFull, MUHURAT, MONTH } from '../lib/names';
 import { href, UI, longDate, time, span } from '../lib/fmt';
 import { FEST } from '../content/festivals';
 import { CONFIG } from '../config';
+import Remind from '../components/Remind.astro';
 import fs from 'node:fs';
 interface Props { slug: string; lang: Lang }
 const { slug, lang } = Astro.props;
@@ -91,6 +92,7 @@ const nextFest = festivals().festivals.filter((f) => FEST[f.slug] && f.cities[RE
 
   {affiliates.length > 0 && <aside class="note"><p style="margin:0 0 .3rem"><strong>{lang === 'mr' ? `${t.name}साठी पूजा साहित्य` : `Puja items for ${t.name}`}</strong> <small class="muted">({lang === 'mr' ? 'संलग्न दुवे' : 'Affiliate links'})</small></p><ul>{affiliates.map((a: { label: string; url: string }) => <li><a href={a.url} rel="sponsored nofollow noopener">{a.label}</a></li>)}</ul></aside>}
 
+  <Remind lang={lang} kind={F.related === 'ekadashi' ? 'ekadashi' : 'festivals'} />
   <h2>{lang === 'mr' ? 'पुढील सण' : 'Next festival'}</h2>
   <ul class="list">
     {nextFest && <li><a href={href(`/festivals/${nextFest.slug}-2027/`, lang)}>{FEST[nextFest.slug][lang].name}</a> – {longDate(nextFest.cities[REF_CITY].date, lang)}</li>}

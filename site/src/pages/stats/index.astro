@@ -1,0 +1,20 @@
+---
+// Private stats for the owner: reads the Worker's /stats with a key you type (never stored in the page).
+import Base from '../../layouts/Base.astro';
+import { CONFIG } from '../../config';
+---
+<Base lang="en" title="Stats | Marathi Panchang" description="Private stats" path="/stats/" hasAlt={false} noindex>
+  <h1>Stats</h1>
+  {CONFIG.eventsWorker || CONFIG.pushWorker ? <>
+    <form id="sf" style="display:flex;gap:.5rem;flex-wrap:wrap"><label for="k" class="vh">Stats key</label><input id="k" type="password" autocomplete="off" style="font:inherit;min-height:44px" placeholder="STATS_KEY"><button class="btn primary" type="submit">Show</button></form>
+    <pre id="out" style="white-space:pre-wrap"></pre>
+    <script is:inline define:vars={{ w: CONFIG.eventsWorker || CONFIG.pushWorker }}>
+      document.getElementById('sf').onsubmit = function (e) { e.preventDefault();
+        fetch(w + '/stats?key=' + encodeURIComponent(document.getElementById('k').value)).then(function (r) { return r.json(); }).then(function (j) {
+          var c = j.counts || {}, months = {}; Object.keys(c).forEach(function (k) { var p = k.split(':'); (months[p[1]] = months[p[1]] || {})[p[0]] = c[k]; });
+          var t = 'Push subscribers: ' + j.subscribers + '\n\n'; Object.keys(months).sort().forEach(function (m) { t += m + '  ' + JSON.stringify(months[m]) + '\n'; });
+          document.getElementById('out').textContent = t; });
+      };
+    </script>
+  </> : <p>Set <code>eventsWorker</code> in src/config.ts and deploy workers/push to see return visits, installs, push subscribers and shares. Search Console has impressions and clicks.</p>}
+</Base>

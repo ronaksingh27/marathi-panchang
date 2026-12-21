@@ -6,7 +6,7 @@ self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V && k !== 'meta').map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 // The page tells us which city to keep: its today page, this and next month, and the next 7 day pages (if they exist).
 self.addEventListener('message', (e) => {
@@ -30,8 +30,13 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(caches.match(r).then((m) => m || fetch(r).then((res) => { if (res.ok && /\.(js|svg|png|webmanifest|json)$/.test(r.url)) { const cp = res.clone(); caches.open(V).then((c) => c.put(r, cp)); } return res; })));
 });
 // Web Push (opt-in reminders from workers/push).
+// Pushes carry no payload; the text comes from the Worker's /latest for this subscription.
+self.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'pushid') e.waitUntil(caches.open('meta').then((c) => c.put('/__push', new Response(JSON.stringify(e.data)))));
+});
 self.addEventListener('push', (e) => {
-  let p = {}; try { p = e.data.json(); } catch (x) { p = { title: 'पंचांग', body: e.data && e.data.text() }; }
-  e.waitUntil(self.registration.showNotification(p.title || 'पंचांग', { body: p.body || '', icon: '/icon-192.png', badge: '/icon-192.png', data: { url: p.url || '/' }, tag: p.tag }));
+  e.waitUntil(caches.open('meta').then((c) => c.match('/__push')).then((r) => r ? r.json() : null)
+    .then((m) => m ? fetch(`${m.w}/latest?id=${m.id}`).then((r) => r.json()) : null).catch(() => null)
+    .then((p) => self.registration.showNotification((p && p.title) || 'पंचांग', { body: (p && p.body) || '', icon: '/icon-192.png', badge: '/icon-192.png', data: { url: (p && p.url) || '/' } })));
 });
 self.addEventListener('notificationclick', (e) => { e.notification.close(); e.waitUntil(clients.openWindow(e.notification.data.url)); });

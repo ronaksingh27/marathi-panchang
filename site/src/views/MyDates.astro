@@ -18,7 +18,7 @@ const strings = mr
 <p>{mr ? 'अनेक घरांत वाढदिवस आणि स्मृतिदिन इंग्रजी तारखेऐवजी तिथीनुसार साजरे होतात. इथे मास, पक्ष आणि तिथी जतन करा; 2027 मधील नेमकी तारीख आम्ही काढून देतो.' : 'Many families keep birthdays and remembrance days by tithi rather than by the English date. Save the month, paksha and tithi here and we work out the exact 2027 date.'}</p>
 <p class="muted">{mr ? 'ही माहिती फक्त तुमच्या फोनमध्ये राहते. फोन बदलण्यापूर्वी "निर्यात करा" वापरा.' : 'This stays only on your device. Use "Export" before changing phones.'}</p>
 <form id="md-form" style="display:grid;gap:.6rem;max-width:24rem">
-  <label>{mr ? 'नाव / प्रसंग' : 'Name or occasion'}<br><input name="name" required maxlength="60" style="font:inherit;min-height:44px;width:100%;padding:0 .6rem;border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink)"></label>
+  <label>{mr ? 'नाव / प्रसंग' : 'Name or occasion'}<br><input type="text" name="name" required maxlength="60" style="font:inherit;min-height:44px;width:100%;padding:0 .6rem;border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink)"></label>
   <label>{mr ? 'मास' : 'Month'}<br><select name="month">{MONTH[lang].map((m, i) => <option value={i}>{m}</option>)}</select></label>
   <label>{mr ? 'पक्ष' : 'Paksha'}<br><select name="paksha"><option value="0">{mr ? 'शुद्ध (शुक्ल)' : 'Shukla'}</option><option value="1">{mr ? 'वद्य (कृष्ण)' : 'Krishna'}</option></select></label>
   <label>{mr ? 'तिथी' : 'Tithi'}<br><select name="tithi">{tithiOpts.map((t, i) => <option value={i}>{i === 14 ? (mr ? 'पौर्णिमा / अमावास्या' : 'Purnima / Amavasya') : t}</option>)}</select></label>

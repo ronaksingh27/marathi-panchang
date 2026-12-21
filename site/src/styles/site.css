@@ -44,7 +44,7 @@ th,td{text-align:left;padding:.45rem .3rem;border-bottom:1px solid var(--rule);v
 th{font-weight:600;color:var(--ink2)}
 .cal{table-layout:fixed}
 .cal th{text-align:center;font-size:.8rem}
-.cal td{height:4.6rem;font-size:.78rem;line-height:1.25;padding:.25rem;border:1px solid var(--rule)}
+.cal td{height:4.6rem;font-size:.78rem;line-height:1.25;padding:.25rem;border:1px solid var(--rule);overflow-wrap:anywhere;word-break:break-word}
 .cal td a{text-decoration:none;display:block;height:100%}
 .cal .n{font-size:1.05rem;font-weight:700;display:block}
 .cal .fe{color:var(--bad);font-weight:600}

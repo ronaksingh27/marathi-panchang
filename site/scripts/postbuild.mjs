@@ -52,6 +52,7 @@ const maps = {
 };
 for (const [n, x] of Object.entries(maps)) fs.writeFileSync(path.join(DIST, n), x);
 fs.writeFileSync(path.join(DIST, 'sitemap-index.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${Object.keys(maps).map((n) => `<sitemap><loc>${SITE}/${n}</loc><lastmod>${today}</lastmod></sitemap>`).join('\n')}\n</sitemapindex>\n`);
-fs.writeFileSync(path.join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /offline/\n\nSitemap: ${SITE}/sitemap-index.xml\n`);
+fs.writeFileSync(path.join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /offline/\nDisallow: /stats/\n\nSitemap: ${SITE}/sitemap-index.xml\n`);
+fs.writeFileSync(path.resolve('../workers/push/src/events.json'), JSON.stringify(og.events));
 fs.rmSync(path.join(DIST, 'og-data.json'));
 console.log(`postbuild: ${og.fest.length + 1} OG images, icons, ${Object.keys(maps).length} sitemaps`);
