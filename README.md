@@ -76,7 +76,7 @@ npm run og               # re-render OG images + icons with local Chrome and cop
 3. On the VM (Ubuntu or Oracle Linux, x86 or ARM):
    ```
    git clone https://github.com/<you>/marathi-panchang && cd marathi-panchang   # or: tar xzf marathi-panchang.tar.gz && cd marathi-panchang
-   DOMAIN=yourname.duckdns.org DUCKDNS_TOKEN=xxxxxxxx ./deploy/setup-vm.sh
+   ./deploy/setup-vm.sh          # asks for the DuckDNS domain and token (hidden input)
    ```
    This installs Node 22 and Caddy, opens ports 80/443 in the VM's firewall, keeps DuckDNS pointed at the VM (every 5 min), gets an HTTPS certificate automatically, builds the site and publishes it to `/var/www/panchang`, and installs a timer that rebuilds at 00:05 IST so "today" rolls over.
 4. Later updates: `git pull && ./deploy/rebuild.sh` (or just wait for the nightly rebuild, which also pulls).

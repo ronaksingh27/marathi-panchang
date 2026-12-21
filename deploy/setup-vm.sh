@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # One-time setup on an Oracle Cloud VM (Ubuntu 22.04/24.04 or Oracle Linux 8/9; x86 or Ampere ARM).
 # Usage (as a user with sudo, from the repo root):
-#   DOMAIN=yourname.duckdns.org DUCKDNS_TOKEN=xxxxxxxx ./deploy/setup-vm.sh
+#   ./deploy/setup-vm.sh            (asks for the DuckDNS domain and token)
 # Before running: in the Oracle console, add ingress rules for TCP 80 and 443 (source 0.0.0.0/0)
 # to the subnet's security list. This script opens the VM's own firewall.
 set -euo pipefail
-: "${DOMAIN:?set DOMAIN, e.g. mypanchang.duckdns.org}"
-: "${DUCKDNS_TOKEN:?set DUCKDNS_TOKEN (from duckdns.org)}"
+# Asks for anything not given, so the token never has to be typed into a chat or saved in shell history.
+if [ -z "${DOMAIN:-}" ]; then read -rp "DuckDNS domain (e.g. mypanchang.duckdns.org): " DOMAIN; fi
+if [ -z "${DUCKDNS_TOKEN:-}" ]; then read -rsp "DuckDNS token (hidden): " DUCKDNS_TOKEN; echo; fi
+case "$DOMAIN" in *.duckdns.org) ;; *) DOMAIN="$DOMAIN.duckdns.org" ;; esac
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 WEB=/var/www/panchang
 SUB="${DOMAIN%%.duckdns.org}"
