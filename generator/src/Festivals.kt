@@ -140,6 +140,16 @@ class FestivalEngine(val tr: Transitions, val days: Map<String, List<Day>>, val 
                     return@mapNotNull CityFest(nd.date, span, listOf(Muhurat("rakhi", nd.rise to span.second)), "bhadra-next-day")
                 }
             }
+            if (f.slug == "krishna-janmashtami") {
+                // Smarta rule: if the day with Ashtami at sunrise has Rohini at nishita, that day wins (Ashtami-Rohini yoga).
+                val udaya = pickDay(ds, span, Win.SUNRISE).first
+                val nw = udaya.window(Win.NISHITA)
+                val mid = Instant.ofEpochSecond((nw.first.epochSecond + nw.second.epochSecond) / 2)
+                if (udaya != d && tr.valueAt(tr.nakshatra, "nakshatra", mid) == 3) {
+                    if (!inYear(udaya.date)) return@mapNotNull null
+                    return@mapNotNull CityFest(udaya.date, span, listOf(Muhurat("nishita", nw)), "rohini-at-nishita")
+                }
+            }
             if (!inYear(d.date)) return@mapNotNull null
             val ms = muhurats(f.slug, d, span, ds)
             if (f.slug == "holi" && ms.first().key == "holika-bhadra") note = "bhadra"
@@ -188,12 +198,17 @@ class FestivalEngine(val tr: Transitions, val days: Map<String, List<Day>>, val 
         val tc = tr.sunSign.firstOrNull { it.to == 9 && it.at.atZone(IST).year == year } ?: return null
         val d0 = ds.first { !tc.at.isBefore(it.rise.minusSeconds(86400)) && it.date == tc.at.atZone(IST).toLocalDate() }
         // Before sunset: punya kaal from the ingress to sunset. After sunset: next day, sunrise to madhyahna.
+        // Before sunset: punya kaal 16 ghatis after the ingress (within daylight), maha punya the first 5 ghatis.
+        // After sunset: the next day's daylight is punya kaal, its first 5 ghatis maha punya kaal.
+        val g = 24 * 60L
         return if (tc.at.isBefore(d0.set)) {
             val from = maxOf(tc.at, d0.rise)
-            CityFest(d0.date, tc.at to tc.at, listOf(Muhurat("sankranti", null, tc.at), Muhurat("punya", from to d0.set)))
+            CityFest(d0.date, tc.at to tc.at, listOf(Muhurat("sankranti", null, tc.at),
+                Muhurat("punya", from to minOf(from.plusSeconds(16 * g), d0.set)), Muhurat("mahapunya", from to minOf(from.plusSeconds(5 * g), d0.set))))
         } else {
             val d1 = next(ds, d0)
-            CityFest(d1.date, tc.at to tc.at, listOf(Muhurat("sankranti", null, tc.at), Muhurat("punya", d1.dayPart(0.0, 2 / 5.0))), "after-sunset")
+            CityFest(d1.date, tc.at to tc.at, listOf(Muhurat("sankranti", null, tc.at), Muhurat("punya", d1.rise to d1.set),
+                Muhurat("mahapunya", d1.rise to d1.rise.plusSeconds(5 * g))), "after-sunset")
         }
     }
 
