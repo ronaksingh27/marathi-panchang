@@ -87,10 +87,14 @@ npm run og               # re-render OG images + icons with local Chrome and cop
 Caddy would fight nginx for ports 80 and 443, so use the nginx path instead. It needs nginx, certbot and Node 22+ already installed, ports 80/443 open, and the domain already pointing at the VM:
 
 ```
-USE_NGINX=1 DOMAIN=panchang.duckdns.org ./deploy/setup-vm.sh
+USE_NGINX=1 DOMAIN=marathi-panchang.duckdns.org ./deploy/setup-vm.sh
 ```
 
 This builds the site, adds one server block (`deploy/nginx-panchang.conf` → `/etc/nginx/sites-available/panchang`), gets a certificate with `certbot --nginx` (HTTP redirects to HTTPS) and installs the same daily timer. It does not install Caddy or the DuckDNS updater, does not change the firewall, and leaves the other sites' config alone. Re-running it keeps an existing server block; to apply changes from `deploy/nginx-panchang.conf`, edit the live file by hand.
+
+The live site is https://marathi-panchang.duckdns.org. The first domain, `panchang.duckdns.org`, redirects to it (301) through `deploy/nginx-panchang-redirect.conf`, installed as `/etc/nginx/sites-available/panchang-redirect`. Keep the old domain's DNS and certificate so the redirect keeps working over HTTPS.
+
+To change domain again: set `SITE_URL` in `/etc/default/panchang`, change `server_name` in the nginx file and give it a certificate with `certbot --nginx -d <new domain>`, add a redirect block for the old domain, then run `./deploy/rebuild.sh`.
 
 In both setups `/var/www/panchang` is a link to `/srv/panchang/site`, which the deploy user owns so that `rebuild.sh` can swap in each new build. Settings are in `/etc/default/panchang`; if you upgrade Node through nvm, re-run the script to refresh the `PATH` there.
 
