@@ -82,6 +82,18 @@ npm run og               # re-render OG images + icons with local Chrome and cop
 4. Later updates: `git pull && ./deploy/rebuild.sh` (or just wait for the nightly rebuild, which also pulls).
 5. Check: `systemctl list-timers panchang-rebuild.timer`, `journalctl -u panchang-rebuild`, `sudo journalctl -u caddy`.
 
+### If the VM already runs nginx for other sites
+
+Caddy would fight nginx for ports 80 and 443, so use the nginx path instead. It needs nginx, certbot and Node 22+ already installed, ports 80/443 open, and the domain already pointing at the VM:
+
+```
+USE_NGINX=1 DOMAIN=panchang.duckdns.org ./deploy/setup-vm.sh
+```
+
+This builds the site, adds one server block (`deploy/nginx-panchang.conf` → `/etc/nginx/sites-available/panchang`), gets a certificate with `certbot --nginx` (HTTP redirects to HTTPS) and installs the same daily timer. It does not install Caddy or the DuckDNS updater, does not change the firewall, and leaves the other sites' config alone. Re-running it keeps an existing server block; to apply changes from `deploy/nginx-panchang.conf`, edit the live file by hand.
+
+In both setups `/var/www/panchang` is a link to `/srv/panchang/site`, which the deploy user owns so that `rebuild.sh` can swap in each new build. Settings are in `/etc/default/panchang`; if you upgrade Node through nvm, re-run the script to refresh the `PATH` there.
+
 The VM never needs Java or Chrome: the generated data and the OG images are committed.
 
 ## Deploy on Cloudflare Pages instead (₹0)
