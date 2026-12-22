@@ -60,7 +60,7 @@ const spec = { prerender: [{ source: 'document', where: { selector_matches: 'a[r
     <span>{CONFIG.name[lang]}</span>
   </a>
   <nav class="bar" aria-label={lang === 'mr' ? 'मुख्य' : 'Main'}>
-    <a class="btn" href={href('/', lang) + '#city'}>{u.changeCity}</a>
+    <a class="btn" href={href('/', lang) + '?stay#city'}>{u.changeCity}</a>
     <a class="btn" href={href('/my-dates/', lang)}>{u.myDates}</a>
     {hasAlt && <a class="btn" href={href(path, other)} hreflang={other} lang={other} data-lang-switch={other}>{u.language}</a>}
   </nav>

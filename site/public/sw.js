@@ -1,6 +1,6 @@
 /* Service worker: app shell + the saved city's pages, so the site opens instantly and works offline.
-   HTML is network-first (pages roll over daily), everything else cache-first. */
-const V = 'v1';
+   HTML, JS, JSON and the manifest are network-first (so updates arrive at once), everything else (images) cache-first. */
+const V = 'v2';
 const SHELL = ['/', '/en/', '/app.js', '/icon.svg', '/manifest.webmanifest', '/offline/'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -27,7 +27,12 @@ self.addEventListener('fetch', (e) => {
       .catch(() => caches.match(r).then((m) => m || caches.match('/offline/'))));
     return;
   }
-  e.respondWith(caches.match(r).then((m) => m || fetch(r).then((res) => { if (res.ok && /\.(js|svg|png|webmanifest|json)$/.test(r.url)) { const cp = res.clone(); caches.open(V).then((c) => c.put(r, cp)); } return res; })));
+  if (/\.(js|json|webmanifest)$/.test(new URL(r.url).pathname)) {
+    e.respondWith(fetch(r).then((res) => { if (res.ok) { const cp = res.clone(); caches.open(V).then((c) => c.put(r, cp)); } return res; })
+      .catch(() => caches.match(r).then((m) => m || Response.error())));
+    return;
+  }
+  e.respondWith(caches.match(r).then((m) => m || fetch(r).then((res) => { if (res.ok && /\.(svg|png)$/.test(r.url)) { const cp = res.clone(); caches.open(V).then((c) => c.put(r, cp)); } return res; })));
 });
 // Web Push (opt-in reminders from workers/push).
 // Pushes carry no payload; the text comes from the Worker's /latest for this subscription.

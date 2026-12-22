@@ -15,7 +15,7 @@
   if (cities && !NON[cities[1]]) set('city', cities[1]);
   var sw = d.querySelector('[data-lang-switch]');
   if (sw) sw.addEventListener('click', function () { set('lang', sw.dataset.langSwitch); });
-  if (path === '/' && !/stay/.test(location.search)) {
+  if (path === '/' && !/stay/.test(location.search) && location.hash !== '#city') {
     var c = get('city'), lg = get('lang') || L;
     if (c && c !== 'pune' || lg !== L) { location.replace((lg === 'en' ? '/en' : '') + (c ? '/' + c + '/' : '/') + (c ? '' : '?stay')); return; }
   }
